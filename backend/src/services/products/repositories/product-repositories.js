@@ -1,10 +1,12 @@
 import supabase from '../../../utils/supabase.js';
 import slugify from '../../../utils/slugify.js';
 import InvariantError from '../../../exceptions/invariant-error.js';
+import { randomUUID } from 'node:crypto';
 
 const COLUMNS = `id, name, slug, description, price, gender, show_on_rail, is_active,
   category:categories(id, name),
-  variants:product_variants(id, sku, size, color, stock)`;
+  variants:product_variants(id, sku, size, color, stock),
+  images:product_images(id, color, view, url)`;
 
 // mengubah kode error PostgreSQL menjadi pesan yang dimengerti
 const checkError = (error) => {
@@ -66,6 +68,29 @@ class ProductRepository {
       .select('id, sku, size, color, stock, min_stock')
       .single();
     checkError(error);
+    return data;
+  }
+
+  async addImage(productId, file, { color, view }) {
+    const extension = file.mimetype.split('/')[1];
+    const path = `${productId}/${randomUUID()}.${extension}`;
+    const bucket = supabase.storage.from('products');
+
+    const upload = await bucket.upload(path, file.buffer, { contentType: file.mimetype });
+    if (upload.error) throw upload.error;
+
+    const url = bucket.getPublicUrl(path).data.publicUrl;
+    const { data, error } = await supabase
+      .from('product_images')
+      .insert({ product_id: productId, color, view, url })
+      .select('id, color, view, url')
+      .single();
+
+    if (error) {
+      await bucket.remove([path]); // gagal dicatat, filenya dibuang
+      if (error.code === '23505') throw new InvariantError('Foto warna dan sisi ini sudah ada');
+      checkError(error);
+    }
     return data;
   }
 }

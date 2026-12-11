@@ -1,6 +1,7 @@
 import ProductRepository from '../repositories/product-repositories.js';
 import response from '../../../utils/response.js';
 import NotFoundError from '../../../exceptions/not-found-error.js';
+import InvariantError from '../../../exceptions/invariant-error.js';
 
 const productRepository = new ProductRepository();
 
@@ -38,4 +39,13 @@ export const createVariant = async (req, res) => {
   const variant = await productRepository.addVariant(req.params.id, req.validated);
 
   return response(res, 201, 'Varian berhasil ditambahkan', { variant });
+};
+
+export const createImage = async (req, res) => {
+  if (!req.file) {
+    throw new InvariantError('Foto wajib diunggah');
+  }
+  const image = await productRepository.addImage(req.params.id, req.file, req.validated);
+
+  return response(res, 201, 'Foto berhasil diunggah', { image });
 };

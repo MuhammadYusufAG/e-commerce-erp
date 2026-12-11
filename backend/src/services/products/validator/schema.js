@@ -31,3 +31,9 @@ export const createVariantSchema = z.strictObject({
   stock: z.int('Stok harus bilangan bulat').min(0, 'Stok tidak boleh minus').max(100_000),
   minStock: z.int().min(0).max(100_000).optional(),
 });
+
+
+export const createImageSchema = z.strictObject({
+  color: z.string('Warna wajib diisi').trim().min(3, 'Warna minimal 3 karakter').max(30),
+  view: z.enum(['depan', 'serong', 'belakang'], 'Sisi harus depan, serong, atau belakang'),
+});
