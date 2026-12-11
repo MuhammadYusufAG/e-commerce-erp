@@ -76,6 +76,16 @@ class UserRepository {
     const match = await bcrypt.compare(password, data.password_hash);
     return match ? data.id : false;
   }
+
+  async getUserRole(id) {
+    const { data, error } = await supabase
+      .from('users')
+      .select('role, is_active')
+      .eq('id', id)
+      .maybeSingle();
+    if (error) throw error;
+    return data?.is_active ? data.role : false;
+  }
 }
 
 export default UserRepository;
