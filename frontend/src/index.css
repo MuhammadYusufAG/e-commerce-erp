@@ -1,0 +1,16 @@
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Poppins", sans-serif;
+  --color-accent: #1B2CC1;
+  --color-accent-soft: #E8EAF9;
+}
+
+body {
+  background: #F2F1EC;
+  color: #171717;
+}

@@ -2,7 +2,8 @@ import { rateLimit } from 'express-rate-limit';
 import response from '../utils/response.js';
 
 const limiter = (limit, message, options = {}) => rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 menit
+  // 15 menit
+  windowMs: 15 * 60 * 1000,
   limit,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
