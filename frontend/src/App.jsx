@@ -1,22 +1,20 @@
-import { useEffect, useState } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router';
+import StoreLayout from './layouts/StoreLayout.jsx';
+import Home from './pages/store/Home.jsx';
+import ComingSoon from './pages/store/ComingSoon.jsx';
 
 export default function App() {
-  const [categories, setCategories] = useState([]);
-
-  useEffect(() => {
-    fetch('/api/categories')
-      .then((res) => res.json())
-      .then((body) => setCategories(body.data.categories));
-  }, []);
-
   return (
-    <main className="mx-auto max-w-3xl p-8">
-      <h1 className="text-3xl font-semibold text-accent">Toko Fashion</h1>
-      <ul className="mt-4">
-        {categories.map((category) => (
-          <li key={category.id}>{category.name}</li>
-        ))}
-      </ul>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<StoreLayout />}>
+          <Route index element={<Home />} />
+          <Route path="katalog" element={<ComingSoon title="Katalog" />} />
+          <Route path="keranjang" element={<ComingSoon title="Keranjang" />} />
+          <Route path="masuk" element={<ComingSoon title="Masuk" />} />
+          <Route path="*" element={<ComingSoon title="Halaman tidak ditemukan" />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
