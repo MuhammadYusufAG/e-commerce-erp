@@ -4,15 +4,18 @@ import InvariantError from '../exceptions/invariant-error.js';
 const TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
 const upload = multer({
-  storage: multer.memoryStorage(),            // file ditampung di memori
-  limits: { fileSize: 2 * 1024 * 1024 },      // maksimal 2 MB
+  // file ditampung di memori
+  storage: multer.memoryStorage(),
+  // maksimal 2 MB
+  limits: { fileSize: 2 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (!TYPES.includes(file.mimetype)) {
       return cb(new InvariantError('Foto harus PNG, JPG, atau WebP'));
     }
     return cb(null, true);
   },
-}).single('image');                           // nama field: image
+// nama field: image
+}).single('image');
 
 const uploadImage = (req, res, next) => {
   upload(req, res, (error) => {

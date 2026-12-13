@@ -40,7 +40,8 @@ class CategoryRepository {
       .select(COLUMNS)
       .maybeSingle();
 
-    if (error?.code === '22P02') return false; // format id salah
+    // format id salah
+    if (error?.code === '22P02') return false;
     if (error?.code === '23505') throw new InvariantError('Kategori sudah ada');
     if (error) throw error;
     return data ?? false;

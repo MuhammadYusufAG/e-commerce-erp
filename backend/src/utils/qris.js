@@ -32,8 +32,10 @@ export const makeDynamicQris = (staticQris, amount) => {
 
   const tags = parse(source)
     .filter(([id]) => id !== '54' && id !== '63')
-    .map(([id, value]) => [id, id === '01' ? '12' : value]); // 12 = dinamis
-  tags.push(['54', String(amount)]); // nominal
+    // 12 = dinamis
+    .map(([id, value]) => [id, id === '01' ? '12' : value]);
+  // nominal
+  tags.push(['54', String(amount)]);
   tags.sort((a, b) => a[0].localeCompare(b[0]));
 
   const data = `${tags.map(join).join('')}6304`;

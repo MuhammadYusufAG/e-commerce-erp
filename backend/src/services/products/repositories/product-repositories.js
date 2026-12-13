@@ -87,7 +87,8 @@ class ProductRepository {
       .single();
 
     if (error) {
-      await bucket.remove([path]); // gagal dicatat, filenya dibuang
+      // gagal dicatat, filenya dibuang
+      await bucket.remove([path]);
       if (error.code === '23505') throw new InvariantError('Foto warna dan sisi ini sudah ada');
       checkError(error);
     }
