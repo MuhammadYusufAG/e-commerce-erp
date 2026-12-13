@@ -11,7 +11,9 @@ Proyek Kerja Praktek Sistem Informasi: toko online fashion untuk pria dan wanita
 | Backend: unggah foto produk | sudah dibuat, belum diuji |
 | Backend: keranjang, alamat | selesai |
 | Backend: pesanan (COD) | selesai |
-| Backend: pembayaran QRIS, pengelolaan pesanan oleh admin, ERP | belum |
+| Backend: pengelolaan pesanan oleh admin | selesai |
+| Backend: pembayaran QRIS | sudah dibuat, belum diuji |
+| Backend: stok masuk, keuangan, dan fitur ERP lain | belum |
 | Frontend | belum |
 
 Rencana lengkap, ERD, dan daftar fitur ada di [PLAN.md](PLAN.md). Bagian struktur folder dan alamat endpoint di sana masih usulan awal; yang berlaku adalah kode dan README ini.
@@ -47,8 +49,12 @@ Jalankan file di [backend/database](backend/database) pada **SQL Editor** Supaba
 | `006-address.sql` | alamat |
 | `007-orders.sql` | pesanan, pembayaran, pengiriman, catatan stok, contoh ongkir |
 | `008-create-order.sql` | fungsi `create_order` |
+| `009-update-order-status.sql` | fungsi `update_order_status` |
 
-Untuk unggah foto, buat juga bucket publik bernama `products` di **Storage**.
+Di **Storage**, buat juga dua bucket:
+
+- `products`, **publik**, untuk foto produk
+- `payment-proofs`, **privat**, untuk bukti bayar
 
 ### 3. Buat `backend/.env`
 
@@ -61,9 +67,13 @@ SUPABASE_SECRET_KEY=sb_secret_xxx
 
 JWT_ACCESS_SECRET=teks-acak-panjang
 JWT_REFRESH_SECRET=teks-acak-panjang-yang-berbeda
+
+QRIS_STATIC="000201...teks QRIS statis toko"
 ```
 
 `SUPABASE_URL` adalah alamat `https://`, bukan connection string `postgresql://`.
+
+`QRIS_STATIC` adalah teks hasil pindaian gambar QRIS statis, ditulis satu baris di dalam tanda kutip.
 
 Membuat teks acak untuk kunci JWT:
 
@@ -128,7 +138,29 @@ Server berjalan di `http://localhost:3000`.
 | GET | `/orders` | riwayat pesanan | – | ya |
 | GET | `/orders/:id` | detail pesanan | – | ya |
 
-Harga, ongkir, total, dan stok dihitung di server. Pembayaran QRIS belum dibuat.
+Harga, ongkir, total, dan stok dihitung di server.
+
+### Pembayaran QRIS
+
+"Admin keuangan" berarti token milik `super_admin` atau `admin_keuangan`.
+
+| Method | Alamat | Fungsi | Body | Token |
+|---|---|---|---|---|
+| GET | `/orders/:id/qris` | teks QRIS dengan nominal pesanan | – | ya |
+| POST | `/orders/:id/payment-proof` | unggah bukti bayar | form-data: `image` | ya |
+| GET | `/payments` | pembayaran yang perlu diperiksa | – | admin keuangan |
+| PATCH | `/payments/:id` | terima atau tolak | `status` (`lunas` atau `ditolak`) | admin keuangan |
+
+Pembayaran tidak terdeteksi otomatis, admin memeriksa mutasi lalu mengonfirmasi. Ini bukan integrasi resmi DANA.
+
+### Kelola pesanan (admin)
+
+| Method | Alamat | Fungsi | Body | Token |
+|---|---|---|---|---|
+| GET | `/admin/orders` | semua pesanan | – | admin |
+| PATCH | `/admin/orders/:id/status` | ubah status | `status`, `trackingNumber` (opsional) | admin |
+
+Urutan status: `diproses` → `dikirim` → `selesai`. Pesanan `menunggu_pembayaran` atau `diproses` yang belum dibayar bisa `dibatalkan`, dan stoknya kembali. Pesanan COD menjadi lunas saat `selesai`.
 
 ### Umum
 
