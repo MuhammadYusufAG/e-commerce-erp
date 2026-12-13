@@ -50,3 +50,15 @@ export const getOrderQris = async (req, res) => {
 
   return response(res, 200, 'QRIS pembayaran', { qris, amount: order.total });
 };
+
+export const getAllOrders = async (req, res) => {
+  const orders = await orderRepository.getAllOrders();
+
+  return response(res, 200, 'Semua pesanan', { orders });
+};
+
+export const updateOrderStatus = async (req, res) => {
+  const order = await orderRepository.updateStatus(req.params.id, req.validated);
+
+  return response(res, 200, 'Status pesanan diubah', { order });
+};
