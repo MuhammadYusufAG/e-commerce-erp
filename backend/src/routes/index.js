@@ -7,6 +7,7 @@ import carts from '../services/carts/routes/index.js';
 import addresses from '../services/addresses/routes/index.js';
 import orders from '../services/orders/routes/index.js';
 import payments from '../services/payments/routes/index.js';
+import stock from '../services/stock/routes/index.js';
 
 const router = Router();
 
@@ -17,6 +18,7 @@ router.use('/', products);
 router.use('/', carts);
 router.use('/', addresses);
 router.use('/', orders);
-router.use('/', payments)
+router.use('/', payments);
+router.use('/', stock);
 
 export default router;
