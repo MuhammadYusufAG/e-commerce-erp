@@ -58,6 +58,28 @@ class OrderRepository {
     checkError(error);
     return data ?? false;
   }
+
+  async getAllOrders() {
+    const { data, error } = await supabase
+      .from('orders').select(`${COLUMNS}, customer:users(name, email)`)
+      .order('created_at', { ascending: false });
+    checkError(error);
+    return data;
+  }
+
+  async updateStatus(id, { status, trackingNumber }) {
+    const { error } = await supabase.rpc('update_order_status', {
+      p_order_id: id,
+      p_status: status,
+      p_tracking_number: trackingNumber ?? null,
+    });
+    checkError(error);
+
+    const { data, error: readError } = await supabase
+      .from('orders').select(COLUMNS).eq('id', id).single();
+    checkError(readError);
+    return data;
+  }
 }
 
 export default OrderRepository;
