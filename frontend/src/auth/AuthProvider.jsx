@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import {
+  useCallback, useEffect, useRef, useState,
+} from 'react';
 import { api } from '../api/client.js';
 import { AuthContext } from './auth-context.js';
 
@@ -13,6 +15,8 @@ const jsonRequest = (method, body, token) => ({
   body: JSON.stringify(body),
 });
 
+const refreshAccess = () => api('/authentications', jsonRequest('PUT', { refreshToken: localStorage.getItem(KEY) }));
+
 const fetchUser = async (token) => {
   const data = await api('/users', { headers: { Authorization: `Bearer ${token}` } });
   return data.user;
@@ -20,19 +24,17 @@ const fetchUser = async (token) => {
 
 export default function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [accessToken, setAccessToken] = useState('');
   const [isLoading, setIsLoading] = useState(() => Boolean(localStorage.getItem(KEY)));
+  const tokenRef = useRef('');
 
   // memulihkan sesi saat halaman dibuka
   useEffect(() => {
-    const refreshToken = localStorage.getItem(KEY);
-    if (!refreshToken) return;
+    if (!localStorage.getItem(KEY)) return;
 
-    api('/authentications', jsonRequest('PUT', { refreshToken }))
+    refreshAccess()
       .then(async (data) => {
-        const profile = await fetchUser(data.accessToken);
-        setAccessToken(data.accessToken);
-        setUser(profile);
+        tokenRef.current = data.accessToken;
+        setUser(await fetchUser(data.accessToken));
       })
       .catch(() => localStorage.removeItem(KEY))
       .finally(() => setIsLoading(false));
@@ -42,25 +44,42 @@ export default function AuthProvider({ children }) {
     const data = await api('/authentications', jsonRequest('POST', { email, password }));
     const profile = await fetchUser(data.accessToken);
     localStorage.setItem(KEY, data.refreshToken);
-    setAccessToken(data.accessToken);
+    tokenRef.current = data.accessToken;
     setUser(profile);
   };
 
   const logout = async () => {
     const refreshToken = localStorage.getItem(KEY);
     try {
-      const data = await api('/authentications', jsonRequest('PUT', { refreshToken }));
+      const data = await refreshAccess();
       await api('/authentications', jsonRequest('DELETE', { refreshToken }, data.accessToken));
     } catch {
       // server tidak terjangkau, tetap keluar di browser
     }
     localStorage.removeItem(KEY);
-    setAccessToken('');
+    tokenRef.current = '';
     setUser(null);
   };
 
+  // api untuk halaman yang butuh login, token diperpanjang otomatis
+  const authApi = useCallback(async (path, options = {}) => {
+    const request = () => api(path, {
+      ...options,
+      headers: { ...options.headers, Authorization: `Bearer ${tokenRef.current}` },
+    });
+
+    try {
+      return await request();
+    } catch (err) {
+      if (err.status !== 401) throw err;
+      const data = await refreshAccess();
+      tokenRef.current = data.accessToken;
+      return request();
+    }
+  }, []);
+
   return (
-    <AuthContext value={{ user, accessToken, isLoading, login, logout }}>
+    <AuthContext value={{ user, isLoading, login, logout, authApi }}>
       {children}
     </AuthContext>
   );
