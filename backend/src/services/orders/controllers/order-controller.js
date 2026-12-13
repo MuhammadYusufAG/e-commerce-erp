@@ -1,6 +1,8 @@
 import OrderRepository from '../repositories/order-repositories.js';
 import response from '../../../utils/response.js';
 import NotFoundError from '../../../exceptions/not-found-error.js';
+import InvariantError from '../../../exceptions/invariant-error.js';
+import { makeDynamicQris } from '../../../utils/qris.js';
 
 const orderRepository = new OrderRepository();
 
@@ -29,4 +31,22 @@ export const getOrder = async (req, res) => {
   }
 
   return response(res, 200, 'Detail pesanan', { order });
-};    
+};
+
+export const getOrderQris = async (req, res) => {
+  const order = await orderRepository.getOrderById(req.user.id, req.params.id);
+  if (!order) {
+    throw new NotFoundError('Pesanan tidak ditemukan');
+  }
+  if (order.payment?.method !== 'qris') {
+    throw new InvariantError('Pesanan ini tidak memakai QRIS');
+  }
+  if (order.status !== 'menunggu_pembayaran') {
+    throw new InvariantError('Pesanan ini tidak sedang menunggu pembayaran');
+  }
+
+  // nominal diambil dari database, bukan dari pengguna
+  const qris = makeDynamicQris(process.env.QRIS_STATIC, order.total);
+
+  return response(res, 200, 'QRIS pembayaran', { qris, amount: order.total });
+};
