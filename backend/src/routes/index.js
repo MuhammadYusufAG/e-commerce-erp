@@ -8,6 +8,7 @@ import addresses from '../services/addresses/routes/index.js';
 import orders from '../services/orders/routes/index.js';
 import payments from '../services/payments/routes/index.js';
 import stock from '../services/stock/routes/index.js';
+import finance from '../services/finance/routes/index.js';
 
 const router = Router();
 
@@ -20,5 +21,6 @@ router.use('/', addresses);
 router.use('/', orders);
 router.use('/', payments);
 router.use('/', stock);
+router.use('/', finance);
 
 export default router;
