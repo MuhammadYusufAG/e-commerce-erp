@@ -1,0 +1,37 @@
+import { Navigate, NavLink, Outlet } from 'react-router';
+import { useAuth } from '../auth/auth-context.js';
+
+const LINKS = [
+  { to: '/admin', label: 'Dashboard' },
+  { to: '/admin/stok', label: 'Stok' },
+  { to: '/admin/produk', label: 'Produk' },
+  { to: '/admin/pesanan', label: 'Pesanan' },
+];
+
+const linkClass = ({ isActive }) => `block rounded-xl px-4 py-2 text-sm font-medium ${isActive ? 'bg-accent text-white' : 'hover:bg-accent-soft'}`;
+
+export default function AdminLayout() {
+  const { user, isLoading, logout } = useAuth();
+
+  if (isLoading) return <p className="p-6">Memuat...</p>;
+  if (!user) return <Navigate to="/masuk" replace />;
+  if (user.role === 'pelanggan') return <Navigate to="/" replace />;
+
+  return (
+    <div className="min-h-screen bg-[#F3F3F3] md:flex">
+      <aside className="bg-white p-4 md:w-56">
+        <p className="text-lg font-bold text-accent">Admin Toko</p>
+        <nav className="mt-4 flex flex-wrap gap-1 md:flex-col">
+          {LINKS.map((link) => (
+            <NavLink key={link.to} to={link.to} end className={linkClass}>{link.label}</NavLink>
+          ))}
+        </nav>
+        <p className="mt-6 text-xs text-neutral-500">{user.name}</p>
+        <button type="button" onClick={logout} className="text-sm font-medium text-accent">Keluar</button>
+      </aside>
+      <main className="flex-1 p-6">
+        <Outlet />
+      </main>
+    </div>
+  );
+}

@@ -7,7 +7,9 @@ export const api = async (path, options) => {
   const body = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(body?.message || 'Server tidak bisa dihubungi');
+    const error = new Error(body?.message || 'Server tidak bisa dihubungi');
+    error.status = response.status;
+    throw error;
   }
   return body.data;
 };
