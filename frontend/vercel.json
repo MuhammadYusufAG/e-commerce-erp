@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://ALAMAT-BACKEND.vercel.app/:path*" },
+    { "source": "/api/:path*", "destination": "https://e-commerce-erp-orpin.vercel.app/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
