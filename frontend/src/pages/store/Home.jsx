@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api/client.js';
+import ClothingRail from '../../components/rail/ClothingRail.jsx';
 
 export default function Home() {
   const [categories, setCategories] = useState([]);
@@ -22,6 +23,7 @@ export default function Home() {
           </li>
         ))}
       </ul>
+      <ClothingRail />
     </>
   );
 }
