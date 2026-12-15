@@ -140,7 +140,7 @@ export default function ClothingRail() {
         </p>
         <div className="sm:text-right">
           <p className="max-w-56 text-xs text-[#6B6B6B]">Katun pilihan, nyaman dipakai setiap hari.</p>
-          <Link to="/katalog" className="mt-1 inline-block border-b border-current text-xs font-medium">
+          <Link to="/katalog" className="mt-1 inline-block text-xs font-medium transition-colors hover:text-accent">
             Lihat katalog →
           </Link>
         </div>

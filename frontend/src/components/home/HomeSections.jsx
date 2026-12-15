@@ -54,7 +54,7 @@ function SectionHeader({ eyebrow, title, link }) {
         <h2 className="mt-1 text-2xl font-semibold sm:text-3xl">{title}</h2>
       </div>
       {link && (
-        <Link to="/katalog" className="shrink-0 text-sm font-medium underline underline-offset-4">
+        <Link to="/katalog" className="shrink-0 text-sm font-medium transition-colors hover:text-accent">
           {link} →
         </Link>
       )}
