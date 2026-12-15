@@ -1,18 +1,22 @@
 import { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import { formatRupiah } from '../../utils/format.js';
 
-export default function RailItem({ piece, isSelected, transition, onSelect }) {
+export default function RailItem({ ref, piece, isOpened, transition, onSelect }) {
   const [isActive, setIsActive] = useState(false);
-  const reduceMotion = useReducedMotion();
 
   return (
     <motion.button
+      ref={ref}
+      layout
       type="button"
-      aria-label={piece.name}
+      aria-label={`${piece.name}, ${formatRupiah(piece.price)}`}
       aria-haspopup="dialog"
-      className="relative -mx-8 aspect-[4/5] w-44 shrink-0 snap-center cursor-pointer sm:w-56"
+      className="relative -mx-3 aspect-[4/5] w-(--w) shrink-0 snap-center cursor-pointer"
       style={{ originY: 0, zIndex: isActive ? 10 : 0 }}
-      animate={{ scale: isActive ? 1.08 : 1 }}
+      initial={{ opacity: 0, y: -20 }}
+      animate={{ opacity: 1, y: 0, scale: isActive ? 1.12 : 1 }}
+      exit={{ opacity: 0, y: -20 }}
       transition={transition}
       onHoverStart={() => setIsActive(true)}
       onHoverEnd={() => setIsActive(false)}
@@ -25,28 +29,21 @@ export default function RailItem({ piece, isSelected, transition, onSelect }) {
       }}
     >
       {/* layoutId sama dengan di PieceViewer, jadi gambar bergerak dari rel ke tengah */}
-      <motion.span
+      <motion.img
         layoutId={piece.id}
-        className="absolute inset-0 block"
-        style={{ visibility: isSelected ? 'hidden' : 'visible' }}
+        src={piece.colors[0].images.depan}
+        alt=""
+        className="absolute inset-0 size-full object-contain drop-shadow-[0_16px_14px_rgba(0,0,0,0.22)]"
+        style={{ visibility: isOpened ? 'hidden' : 'visible' }}
         transition={transition}
+      />
+      <motion.span
+        className="absolute inset-x-0 top-full mt-1 text-center text-xs whitespace-nowrap"
+        initial={false}
+        animate={{ opacity: isActive ? 1 : 0 }}
       >
-        <motion.img
-          src={piece.images.serong}
-          alt=""
-          className="absolute inset-0 size-full object-contain"
-          initial={false}
-          animate={{ opacity: isActive ? 0 : 1, rotateY: isActive && !reduceMotion ? 35 : 0 }}
-          transition={transition}
-        />
-        <motion.img
-          src={piece.images.depan}
-          alt=""
-          className="absolute inset-0 size-full object-contain"
-          initial={false}
-          animate={{ opacity: isActive ? 1 : 0, rotateY: !isActive && !reduceMotion ? -35 : 0 }}
-          transition={transition}
-        />
+        <span className="block font-semibold">{piece.name}</span>
+        <span className="text-[#6B6B6B]">{formatRupiah(piece.price)}</span>
       </motion.span>
     </motion.button>
   );

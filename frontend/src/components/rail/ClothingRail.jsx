@@ -2,90 +2,95 @@ import { useCallback, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import RailItem from './RailItem.jsx';
 import PieceViewer from './PieceViewer.jsx';
-
-const COLORS = {
-  hitam: { label: 'Hitam', hex: '#1f1f1f' },
-  krem: { label: 'Krem', hex: '#e8dcc0' },
-  gading: { label: 'Putih gading', hex: '#faf7ef' },
-  lavender: { label: 'Lavender', hex: '#b7a9d1' },
-  putih: { label: 'Putih', hex: '#ffffff' },
-  sage: { label: 'Hijau sage', hex: '#9caf94' },
-  abu: { label: 'Abu tua', hex: '#4a4d50' },
-  biru: { label: 'Biru', hex: '#4a6fa5' },
-  coklat: { label: 'Coklat', hex: '#8b6a4e' },
-  marun: { label: 'Marun', hex: '#7a2e3a' },
-  navy: { label: 'Navy', hex: '#26335c' },
-};
-
-// Gambar sementara, nanti diganti foto produk
-const PIECES = [
-  ['kaos', 'Kaos polos', ['hitam', 'krem']],
-  ['tanktop', 'Tank top', ['krem', 'hitam']],
-  ['hoodie', 'Hoodie', ['gading', 'hitam']],
-  ['lavender', 'Kaos lengan pendek', ['lavender', 'putih']],
-  ['oversize', 'Kaos oversize', ['sage', 'abu']],
-  ['kemeja', 'Kemeja', ['biru', 'putih']],
-  ['jaket', 'Jaket', ['coklat', 'hitam']],
-  ['panjang', 'Kaos lengan panjang', ['marun', 'abu']],
-  ['sweater', 'Sweater', ['navy', 'krem']],
-].map(([id, name, colorKeys]) => {
-  const colors = colorKeys.map((key) => ({
-    key,
-    ...COLORS[key],
-    images: {
-      depan: `/rail/${id}-${key}-depan.svg`,
-      serong: `/rail/${id}-${key}-serong.svg`,
-      belakang: `/rail/${id}-${key}-belakang.svg`,
-    },
-  }));
-
-  // Di rel yang tampil warna pertama
-  return { id, name, colors, images: colors[0].images };
-});
+import { CATEGORIES, PIECES } from './pieces.js';
 
 export default function ClothingRail() {
-  const [selected, setSelected] = useState(null);
+  const [category, setCategory] = useState('Semua');
+  // openedId = pakaian yang diklik di rel, index = yang sedang dilihat
+  const [openedId, setOpenedId] = useState(null);
+  const [index, setIndex] = useState(0);
   const triggerRef = useRef(null);
   const reduceMotion = useReducedMotion();
   const transition = reduceMotion
     ? { duration: 0 }
     : { type: 'spring', stiffness: 200, damping: 24 };
 
+  const pieces = category === 'Semua'
+    ? PIECES
+    : PIECES.filter((piece) => piece.category === category);
+
   const handleSelect = (piece, trigger) => {
     triggerRef.current = trigger;
-    setSelected(piece);
+    setIndex(pieces.indexOf(piece));
+    setOpenedId(piece.id);
   };
 
-  // Fokus dikembalikan ke kaos hanya kalau ditutup lewat keyboard
+  const total = pieces.length;
+  const handleNavigate = useCallback((step) => {
+    setIndex((current) => (current + step + total) % total);
+  }, [total]);
+
+  // Fokus dikembalikan ke pakaian hanya kalau ditutup lewat keyboard
   const handleClose = useCallback((fromKeyboard) => {
-    setSelected(null);
+    setOpenedId(null);
     if (fromKeyboard) {
       triggerRef.current.focus({ preventScroll: true });
     }
   }, []);
 
   return (
-    <>
-      <motion.section layoutScroll aria-label="Rel baju" className="mt-8 snap-x overflow-x-auto">
-        <div className="relative mx-auto flex w-max px-12 py-6">
-          {/* Posisi garis disamakan dengan lengkung kait di gambar */}
-          <div className="absolute inset-x-0 top-8 h-1 rounded-full bg-neutral-400 sm:top-[35px]" />
-          {PIECES.map((piece) => (
-            <RailItem
-              key={piece.id}
-              piece={piece}
-              isSelected={selected?.id === piece.id}
-              transition={transition}
-              onSelect={handleSelect}
-            />
-          ))}
+    <section
+      aria-label="Rel baju"
+      className="relative overflow-hidden rounded-3xl bg-[linear-gradient(#f4f4f4,#dcdcdc)] pt-10 pb-6 shadow-inner"
+    >
+      <div className="px-5 text-center">
+        <p className="text-xs tracking-[0.3em] text-[#6B6B6B] uppercase">Koleksi terbaru</p>
+        <h1 className="mt-1 text-4xl font-bold tracking-tight sm:text-6xl">Toko Fashion</h1>
+      </div>
+
+      <motion.div layoutScroll className="mt-8 snap-x overflow-x-auto [scrollbar-width:none]">
+        <div className="relative mx-auto flex w-max px-10 pt-6 pb-20 [--w:9rem] sm:[--w:11rem]">
+          {/* Posisi rel disamakan dengan lengkung kait di gambar */}
+          <div className="absolute inset-x-0 top-[calc(1.5rem+var(--w)*0.055-3px)] h-1.5 rounded-full bg-neutral-800 shadow-[0_4px_6px_rgba(0,0,0,0.25)]" />
+          <AnimatePresence mode="popLayout" initial={false}>
+            {pieces.map((piece) => (
+              <RailItem
+                key={piece.id}
+                piece={piece}
+                isOpened={openedId === piece.id}
+                transition={transition}
+                onSelect={handleSelect}
+              />
+            ))}
+          </AnimatePresence>
         </div>
-      </motion.section>
+      </motion.div>
+
+      <div role="group" aria-label="Pilih jenis" className="mx-auto flex w-max max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1 shadow-md">
+        {CATEGORIES.map((item) => (
+          <button
+            key={item}
+            type="button"
+            aria-pressed={category === item}
+            className="shrink-0 cursor-pointer rounded-full px-4 py-1.5 text-sm aria-pressed:bg-[#1B2CC1] aria-pressed:text-white"
+            onClick={() => setCategory(item)}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+
       <AnimatePresence>
-        {selected && (
-          <PieceViewer piece={selected} transition={transition} onClose={handleClose} />
+        {openedId && (
+          <PieceViewer
+            piece={pieces[index]}
+            openedId={openedId}
+            transition={transition}
+            onNavigate={handleNavigate}
+            onClose={handleClose}
+          />
         )}
       </AnimatePresence>
-    </>
+    </section>
   );
 }
