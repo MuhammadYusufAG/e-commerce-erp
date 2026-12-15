@@ -37,6 +37,20 @@ export default function PieceViewer({ piece, position, total, openedId, transiti
   // Hanya pakaian yang diklik di tali yang terbang dari tali ke panel
   const isOpened = piece.id === openedId;
 
+  // Unduh duluan foto yang mungkin dipilih, supaya ganti tampak/warna langsung berganti
+  useEffect(() => {
+    const urls = [
+      color.images.depan,
+      color.images.serong,
+      color.images.belakang,
+      ...piece.colors.map((item) => item.images.depan),
+    ];
+    urls.forEach((url) => {
+      const image = new Image();
+      image.src = url;
+    });
+  }, [piece, color]);
+
   useEffect(() => {
     closeRef.current.focus();
     document.body.style.overflow = 'hidden';
@@ -96,6 +110,13 @@ export default function PieceViewer({ piece, position, total, openedId, transiti
             key={piece.id}
             layoutId={isOpened ? piece.id : undefined}
             src={color.images[view]}
+            // Foto kecil jadi latar sementara selama foto besar belum selesai diunduh
+            style={{
+              backgroundImage: color.thumbs[view] ? `url(${color.thumbs[view]})` : undefined,
+              backgroundSize: 'contain',
+              backgroundRepeat: 'no-repeat',
+              backgroundPosition: 'center',
+            }}
             alt={`${piece.name} ${color.label}, tampak ${view === 'serong' ? 'samping' : view}`}
             className="aspect-[4/5] min-w-0 flex-1 max-w-[min(62vw,46vh)] object-contain drop-shadow-[0_24px_20px_rgba(0,0,0,0.15)] md:max-w-[min(34vw,68vh)]"
             initial={isOpened ? false : { opacity: 0 }}
