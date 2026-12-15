@@ -45,16 +45,21 @@ export default function RailItem({ piece, isOpened, transition, swing, style, on
         {/* Di tali tampil serong; saat disorot berputar ke depan */}
         <motion.img
           // Kalau foto serong belum ada, pakai foto depan supaya ukurannya tidak loncat
-          src={color.railTurns ? color.images.serong : color.images.depan}
+          src={color.railTurns ? color.thumbs.serong : color.thumbs.depan}
           alt=""
+          // Baju di luar layar baru diunduh saat rel digeser mendekat
+          loading="lazy"
+          decoding="async"
           className="absolute inset-0 size-full object-contain"
           initial={false}
           animate={{ opacity: isActive ? 0 : 1, rotateY: isActive && !reduceMotion ? 35 : 0 }}
           transition={transition}
         />
         <motion.img
-          src={color.images.depan}
+          src={color.thumbs.depan}
           alt=""
+          loading="lazy"
+          decoding="async"
           className="absolute inset-0 size-full object-contain"
           initial={false}
           animate={{ opacity: isActive ? 1 : 0, rotateY: !isActive && !reduceMotion ? -35 : 0 }}
