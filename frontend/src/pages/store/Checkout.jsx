@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router';
 import { api } from '../../api/client.js';
 import { useAuth } from '../../auth/auth-context.js';
 import { formatRupiah } from '../../utils/format.js';
+import RequiredMark from '../../components/RequiredMark.jsx';
 
 const inputClass = 'mt-1 w-full rounded-xl border border-neutral-200 bg-white px-4 py-2 font-normal placeholder:text-neutral-400';
 const cardClass = 'flex cursor-pointer gap-3 rounded-2xl border border-[#EDEDED] p-4 has-checked:border-accent has-checked:bg-accent-soft';
@@ -46,28 +47,29 @@ function AddressForm({ isFirst, onSaved, onCancel }) {
 
   return (
     <form onSubmit={handleSubmit} className="mt-4 grid gap-3 rounded-2xl border border-[#EDEDED] p-4 sm:grid-cols-2">
+      <p className="text-xs text-neutral-500 sm:col-span-2">Kolom bertanda <span className="text-red-600">*</span> wajib diisi</p>
       <label className="text-sm font-medium">
-        Nama penerima
+        Nama penerima<RequiredMark />
         <input required minLength={3} maxLength={50} autoComplete="name" placeholder="Contoh: Budi Santoso" value={form.recipient} onChange={update('recipient')} className={inputClass} />
       </label>
       <label className="text-sm font-medium">
-        Nomor HP
+        Nomor HP<RequiredMark />
         <input required type="tel" inputMode="numeric" maxLength={15} autoComplete="tel" placeholder="Contoh: 081234567890" value={form.phone} onChange={update('phone')} className={inputClass} />
       </label>
       <label className="text-sm font-medium sm:col-span-2">
-        Alamat lengkap
+        Alamat lengkap<RequiredMark />
         <input required minLength={10} maxLength={255} autoComplete="street-address" placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan" value={form.street} onChange={update('street')} className={inputClass} />
       </label>
       <label className="text-sm font-medium">
-        Kota
+        Kota<RequiredMark />
         <input required minLength={3} maxLength={100} autoComplete="address-level2" placeholder="Contoh: Bandung" value={form.city} onChange={update('city')} className={inputClass} />
       </label>
       <label className="text-sm font-medium">
-        Provinsi
+        Provinsi<RequiredMark />
         <input required minLength={3} maxLength={100} autoComplete="address-level1" placeholder="Contoh: Jawa Barat" value={form.province} onChange={update('province')} className={inputClass} />
       </label>
       <label className="text-sm font-medium">
-        Kode pos
+        Kode pos<RequiredMark />
         <input required inputMode="numeric" pattern="[0-9]{5}" maxLength={5} autoComplete="postal-code" placeholder="Contoh: 40115" value={form.postalCode} onChange={update('postalCode')} className={inputClass} />
       </label>
 
