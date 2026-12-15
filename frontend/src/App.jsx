@@ -12,6 +12,8 @@ import Register from './pages/store/Register.jsx';
 import Checkout from './pages/store/Checkout.jsx';
 import OrderDetail from './pages/store/OrderDetail.jsx';
 import Orders from './pages/store/Orders.jsx';
+import AdminOrders from './pages/admin/Orders.jsx';
+import AdminPayments from './pages/admin/Payments.jsx';
 
 export default function App() {
   return (
@@ -34,7 +36,8 @@ export default function App() {
             <Route index element={<ComingSoon title="Dashboard" />} />
             <Route path="stok" element={<ComingSoon title="Stok" />} />
             <Route path="produk" element={<ComingSoon title="Produk" />} />
-            <Route path="pesanan" element={<ComingSoon title="Pesanan" />} />
+            <Route path="pesanan" element={<AdminOrders />} />
+            <Route path="pembayaran" element={<AdminPayments />} />
           </Route>
         </Routes>
       </BrowserRouter>

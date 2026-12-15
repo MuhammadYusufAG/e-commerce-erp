@@ -1,11 +1,13 @@
 import { Navigate, NavLink, Outlet } from 'react-router';
 import { useAuth } from '../auth/auth-context.js';
 
+// roles = peran yang boleh membuka menu itu, sama dengan pembatasan di backend
 const LINKS = [
   { to: '/admin', label: 'Dashboard' },
-  { to: '/admin/stok', label: 'Stok' },
-  { to: '/admin/produk', label: 'Produk' },
-  { to: '/admin/pesanan', label: 'Pesanan' },
+  { to: '/admin/pesanan', label: 'Pesanan', roles: ['super_admin', 'admin_gudang'] },
+  { to: '/admin/pembayaran', label: 'Pembayaran', roles: ['super_admin', 'admin_keuangan'] },
+  { to: '/admin/stok', label: 'Stok', roles: ['super_admin', 'admin_gudang'] },
+  { to: '/admin/produk', label: 'Produk', roles: ['super_admin', 'admin_gudang'] },
 ];
 
 const linkClass = ({ isActive }) => `block rounded-xl px-4 py-2 text-sm font-medium ${isActive ? 'bg-accent text-white' : 'hover:bg-accent-soft'}`;
@@ -22,11 +24,11 @@ export default function AdminLayout() {
       <aside className="bg-white p-4 md:w-56">
         <p className="text-lg font-bold text-accent">Admin Toko</p>
         <nav className="mt-4 flex flex-wrap gap-1 md:flex-col">
-          {LINKS.map((link) => (
+          {LINKS.filter((link) => !link.roles || link.roles.includes(user.role)).map((link) => (
             <NavLink key={link.to} to={link.to} end className={linkClass}>{link.label}</NavLink>
           ))}
         </nav>
-        <p className="mt-6 text-xs text-neutral-500">{user.name}</p>
+        <p className="mt-6 text-xs text-neutral-500">{user.name} · {user.role.replace('_', ' ')}</p>
         <button type="button" onClick={logout} className="text-sm font-medium text-accent">Keluar</button>
       </aside>
       <main className="flex-1 p-6">
