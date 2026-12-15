@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import {
+  AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity,
+} from 'motion/react';
 import RailItem from './RailItem.jsx';
+import useDragScroll from './useDragScroll.js';
 import PieceViewer from './PieceViewer.jsx';
 import { RAIL_ENTRIES as PIECES } from './pieces.js';
 import { formatRupiah } from '../../utils/format.js';
@@ -22,6 +25,14 @@ export default function ClothingRail() {
   const transition = reduceMotion
     ? { duration: 0 }
     : { type: 'spring', stiffness: 200, damping: 24 };
+
+  useDragScroll(wrapperRef);
+
+  // Baju berayun mengikuti kecepatan geser rel, lalu kembali tenang seperti bandul
+  const { scrollX } = useScroll({ container: wrapperRef });
+  const scrollSpeed = useVelocity(scrollX);
+  const tilt = useTransform(scrollSpeed, [-2500, 2500], [7, -7], { clamp: true });
+  const swing = useSpring(tilt, { stiffness: 140, damping: 7 });
 
   // Lebar tali mengikuti lebar layar; di HP tali lebih panjang dan bisa digeser
   useEffect(() => {
@@ -71,7 +82,7 @@ export default function ClothingRail() {
         </h1>
       </div>
 
-      <motion.div ref={wrapperRef} layoutScroll className="mt-6 overflow-x-auto [scrollbar-width:none]">
+      <motion.div ref={wrapperRef} layoutScroll className="mt-6 cursor-grab overflow-x-auto [scrollbar-width:none]">
         {wrapperWidth > 0 && (
           <div
             className="relative"
@@ -101,6 +112,7 @@ export default function ClothingRail() {
                   piece={piece}
                   isOpened={openedId === piece.id}
                   transition={transition}
+                  swing={reduceMotion ? 0 : swing}
                   style={{
                     left: center * trackWidth - boxWidth / 2,
                     top: ropeY(center) - hook * boxWidth,
