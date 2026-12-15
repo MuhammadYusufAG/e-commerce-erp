@@ -45,6 +45,8 @@ export default function Cart() {
   const { user, isLoading: isAuthLoading, authApi } = useAuth();
   const [cart, setCart] = useState(null); // { items, subtotal } dari server
   const [error, setError] = useState('');
+  const [busyId, setBusyId] = useState(null); // id barang yang sedang diproses
+  const [actionError, setActionError] = useState('');
 
   useEffect(() => {
     if (!user) return;
@@ -60,6 +62,28 @@ export default function Cart() {
       ignore = true;
     };
   }, [user, authApi]);
+
+  // Kirim perubahan ke server, lalu ambil ulang keranjang supaya subtotal tetap dari server
+  const changeItem = async (id, options) => {
+    setBusyId(id);
+    setActionError('');
+    try {
+      await authApi(`/carts/${id}`, options);
+      setCart(await authApi('/carts'));
+    } catch (err) {
+      setActionError(err.message);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const updateQty = (id, qty) => changeItem(id, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ qty }),
+  });
+
+  const removeItem = (id) => changeItem(id, { method: 'DELETE' });
 
   if (isAuthLoading) return <CartSkeleton />;
   // Keranjang hanya untuk yang sudah login
@@ -81,6 +105,7 @@ export default function Cart() {
   return (
     <>
       <h1 className="text-3xl font-semibold">Keranjang</h1>
+      {actionError && <p role="alert" className="mt-3 text-sm text-red-600">{actionError}</p>}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
         {/* Daftar barang */}
@@ -99,7 +124,39 @@ export default function Cart() {
                     {variant.product.name}
                   </Link>
                   <p className="text-sm text-[#6B6B6B]">{variant.color} · {variant.size}</p>
-                  <p className="mt-1 text-sm">{qty} × {formatRupiah(variant.product.price)}</p>
+                  <p className="mt-1 text-sm text-[#6B6B6B]">{formatRupiah(variant.product.price)}</p>
+
+                  <div className="mt-2 flex items-center gap-3">
+                    <div className="flex items-center rounded-full border border-[#EDEDED]">
+                      <button
+                        type="button"
+                        aria-label="Kurangi jumlah"
+                        disabled={busyId === id || qty <= 1}
+                        onClick={() => updateQty(id, qty - 1)}
+                        className="size-8 disabled:opacity-40"
+                      >
+                        −
+                      </button>
+                      <span className="w-8 text-center text-sm">{qty}</span>
+                      <button
+                        type="button"
+                        aria-label="Tambah jumlah"
+                        disabled={busyId === id || qty >= variant.stock}
+                        onClick={() => updateQty(id, qty + 1)}
+                        className="size-8 disabled:opacity-40"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={busyId === id}
+                      onClick={() => removeItem(id)}
+                      className="text-sm text-[#6B6B6B] hover:text-red-600 disabled:opacity-40"
+                    >
+                      Hapus
+                    </button>
+                  </div>
                 </div>
                 <p className="font-semibold">{formatRupiah(qty * variant.product.price)}</p>
               </li>
