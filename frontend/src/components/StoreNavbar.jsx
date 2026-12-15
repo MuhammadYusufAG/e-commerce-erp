@@ -9,9 +9,12 @@ const LINKS = [
 ];
 
 // Sudah login: Pesanan dan Akun. Belum login: Masuk. Halaman /masuk menampilkan akun kalau sudah login.
-const userLinks = (user) => (user
-  ? [{ to: '/pesanan', label: 'Pesanan' }, { to: '/masuk', label: 'Akun' }]
-  : [{ to: '/masuk', label: 'Masuk' }]);
+// Akun admin mendapat link tambahan ke halaman admin.
+const userLinks = (user) => {
+  if (!user) return [{ to: '/masuk', label: 'Masuk' }];
+  const links = [{ to: '/pesanan', label: 'Pesanan' }, { to: '/masuk', label: 'Akun' }];
+  return user.role === 'pelanggan' ? links : [...links, { to: '/admin', label: 'Admin' }];
+};
 
 const linkClass = ({ isActive }) => `block rounded-full px-4 py-2 text-sm font-medium transition-colors ${isActive ? 'bg-accent text-white' : 'hover:bg-accent-soft'}`;
 

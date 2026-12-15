@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../../auth/auth-context.js';
 import RequiredMark from '../../components/RequiredMark.jsx';
 
@@ -11,14 +11,20 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const navigate = useNavigate();
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
     setIsSubmitting(true);
     try {
-      await login(email, password);
+      const profile = await login(email, password);
       setPassword('');
+      // admin langsung dibawa ke halaman admin, pelanggan tetap di toko
+      if (profile.role !== 'pelanggan') {
+        navigate('/admin', { replace: true });
+        return;
+      }
     } catch (err) {
       setError(err.message);
     }
@@ -32,7 +38,18 @@ export default function Login() {
       <>
         <h1 className="text-3xl font-semibold">Halo, {user.name}</h1>
         <p className="mt-2 text-neutral-500">{user.email} ({user.role})</p>
-        <button type="button" onClick={logout} className="mt-4 rounded-full bg-accent px-5 py-2 text-white">Keluar</button>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {user.role !== 'pelanggan' && (
+            <Link to="/admin" className="rounded-full bg-accent px-5 py-2 text-white">Buka halaman admin</Link>
+          )}
+          <button
+            type="button"
+            onClick={logout}
+            className={user.role === 'pelanggan' ? 'rounded-full bg-accent px-5 py-2 text-white' : 'rounded-full border border-[#EDEDED] bg-white px-5 py-2'}
+          >
+            Keluar
+          </button>
+        </div>
       </>
     );
   }

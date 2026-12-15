@@ -9,7 +9,22 @@ const checkError = (error) => {
   throw error;
 };
 
+// urutan ukuran yang wajar, bukan urutan abjad
+const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+const sizeRank = (size) => {
+  const index = SIZE_ORDER.indexOf(size);
+  return index === -1 ? SIZE_ORDER.length : index;
+};
+
 class StockRepository {
+  async getStock() {
+    const { data, error } = await supabase.from('product_variants').select(VARIANT);
+    checkError(error);
+    return data.sort((a, b) => a.product.name.localeCompare(b.product.name)
+      || a.color.localeCompare(b.color)
+      || sizeRank(a.size) - sizeRank(b.size));
+  }
+
   async getLowStock() {
     const { data, error } = await supabase
       .from('product_variants').select(VARIANT).order('stock');
@@ -22,7 +37,9 @@ class StockRepository {
     const { data, error } = await supabase
       .from('stock_movements')
       .select(`id, type, qty, unit_cost, note, created_at,
-        variant:product_variants(sku, size, color, product:products(name))`)
+        variant:product_variants(sku, size, color, product:products(name)),
+        order:orders(order_number),
+        creator:users(name)`)
       .order('created_at', { ascending: false })
       .limit(100);
     checkError(error);

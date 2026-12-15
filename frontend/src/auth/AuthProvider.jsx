@@ -46,6 +46,8 @@ export default function AuthProvider({ children }) {
     localStorage.setItem(KEY, data.refreshToken);
     tokenRef.current = data.accessToken;
     setUser(profile);
+    // dikembalikan supaya halaman Masuk bisa mengarahkan admin ke /admin
+    return profile;
   };
 
   // Daftar akun baru, lalu langsung masuk dengan email dan password yang sama

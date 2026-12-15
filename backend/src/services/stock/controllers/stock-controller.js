@@ -3,6 +3,12 @@ import response from '../../../utils/response.js';
 
 const stockRepository = new StockRepository();
 
+export const getStock = async (req, res) => {
+  const variants = await stockRepository.getStock();
+
+  return response(res, 200, 'Semua stok', { variants });
+};
+
 export const getLowStock = async (req, res) => {
   const variants = await stockRepository.getLowStock();
 
