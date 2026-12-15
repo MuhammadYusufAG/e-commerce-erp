@@ -59,7 +59,8 @@ export default function ClothingRail() {
   return (
     <section
       aria-label="Rel baju"
-      className="relative overflow-hidden rounded-3xl bg-[linear-gradient(#f7f3ec,#ece5d8)] pt-10 pb-6 xl:-mx-16 2xl:-mx-32"
+      // -mt-28 menarik rel ke atas sampai ke balik navbar, pt-38 mengganti jarak yang hilang
+      className="relative -mt-28 mx-[calc(50%-50vw)] overflow-hidden bg-[linear-gradient(#f7f3ec,#ece5d8)] pt-38 pb-6"
     >
       <div className="px-5 text-center">
         <p className="text-[11px] tracking-[0.25em] text-[#6B6B6B] uppercase">
@@ -114,7 +115,7 @@ export default function ClothingRail() {
         )}
       </motion.div>
 
-      <div className="mt-2 flex flex-col gap-3 px-5 text-sm sm:flex-row sm:items-end sm:justify-between sm:px-8">
+      <div className="mx-auto mt-2 flex max-w-6xl flex-col gap-3 px-5 text-sm sm:flex-row sm:items-end sm:justify-between">
         <p aria-live="polite" className="min-h-10">
           {hovered
             ? (

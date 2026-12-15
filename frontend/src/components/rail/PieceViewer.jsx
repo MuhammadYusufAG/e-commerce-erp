@@ -87,8 +87,8 @@ export default function PieceViewer({ piece, position, total, openedId, transiti
         className="pointer-events-none absolute inset-3 rounded-3xl bg-white shadow-2xl sm:inset-8"
       />
 
-      <div className="relative mx-auto grid min-h-full max-w-5xl items-center gap-6 p-5 md:grid-cols-[1.2fr_1fr] md:p-10">
-        <div className="flex items-center justify-center gap-2">
+      <div className="relative mx-auto grid min-h-full max-w-5xl items-center gap-6 p-5 md:grid-cols-[1.2fr_1fr] md:gap-12 md:p-10">
+        <div className="flex min-w-0 items-center justify-center gap-3 sm:gap-5">
           <motion.button {...fade} type="button" aria-label="Sebelumnya" className={arrowClass} onClick={() => onNavigate(-1)}>
             ‹
           </motion.button>
@@ -97,7 +97,7 @@ export default function PieceViewer({ piece, position, total, openedId, transiti
             layoutId={isOpened ? piece.id : undefined}
             src={color.images[view]}
             alt={`${piece.name} ${color.label}, tampak ${view === 'serong' ? 'samping' : view}`}
-            className="aspect-[4/5] w-[min(62vw,46vh)] object-contain drop-shadow-[0_24px_20px_rgba(0,0,0,0.15)] md:w-[min(34vw,68vh)]"
+            className="aspect-[4/5] min-w-0 flex-1 max-w-[min(62vw,46vh)] object-contain drop-shadow-[0_24px_20px_rgba(0,0,0,0.15)] md:max-w-[min(34vw,68vh)]"
             initial={isOpened ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={isOpened ? undefined : { opacity: 0 }}
