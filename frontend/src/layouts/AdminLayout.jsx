@@ -1,4 +1,4 @@
-import { Navigate, NavLink, Outlet } from 'react-router';
+import { Link, Navigate, NavLink, Outlet } from 'react-router';
 import { useAuth } from '../auth/auth-context.js';
 
 // roles = peran yang boleh membuka menu itu, sama dengan pembatasan di backend
@@ -30,7 +30,10 @@ export default function AdminLayout() {
           ))}
         </nav>
         <p className="mt-6 text-xs text-neutral-500">{user.name} · {user.role.replace('_', ' ')}</p>
-        <button type="button" onClick={logout} className="text-sm font-medium text-accent">Keluar</button>
+        <div className="flex gap-4">
+          <Link to="/" className="text-sm font-medium text-[#6B6B6B] hover:text-accent">Lihat toko</Link>
+          <button type="button" onClick={logout} className="text-sm font-medium text-accent">Keluar</button>
+        </div>
       </aside>
       <main className="flex-1 p-6">
         <Outlet />
