@@ -96,86 +96,89 @@ export default function PieceViewer({ piece, position, total, openedId, transiti
         className="fixed inset-0 bg-[#ece5d8]/70 backdrop-blur-md"
         onClick={(event) => onClose(event.detail === 0)}
       />
-      <motion.div
-        {...fade}
-        className="pointer-events-none absolute inset-3 rounded-3xl bg-white shadow-2xl sm:inset-8"
-      />
-
-      <div className="relative mx-auto grid min-h-full max-w-5xl items-center gap-6 p-5 md:grid-cols-[1.2fr_1fr] md:gap-12 md:p-10">
-        <div className="flex min-w-0 items-center justify-center gap-3 sm:gap-5">
-          <motion.button {...fade} type="button" aria-label="Sebelumnya" className={arrowClass} onClick={() => onNavigate(-1)}>
-            ‹
-          </motion.button>
-          <motion.img
-            key={piece.id}
-            layoutId={isOpened ? piece.id : undefined}
-            src={color.images[view]}
-            // Foto kecil jadi latar sementara selama foto besar belum selesai diunduh
-            style={{
-              backgroundImage: color.thumbs[view] ? `url(${color.thumbs[view]})` : undefined,
-              backgroundSize: 'contain',
-              backgroundRepeat: 'no-repeat',
-              backgroundPosition: 'center',
-            }}
-            alt={`${piece.name} ${color.label}, tampak ${view === 'serong' ? 'samping' : view}`}
-            className="aspect-[4/5] min-w-0 flex-1 max-w-[min(62vw,46vh)] object-contain drop-shadow-[0_24px_20px_rgba(0,0,0,0.15)] md:max-w-[min(34vw,68vh)]"
-            initial={isOpened ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={isOpened ? undefined : { opacity: 0 }}
-            transition={transition}
-          />
-          <motion.button {...fade} type="button" aria-label="Berikutnya" className={arrowClass} onClick={() => onNavigate(1)}>
-            ›
-          </motion.button>
-        </div>
-
+      {/* Kartu putih ikut memanjang setinggi isi, supaya di HP tidak terpotong saat digulir */}
+      <div className="relative flex min-h-full">
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 16 }}
-          className="relative"
-        >
-          <p className="text-xs text-[#6B6B6B]">{position} / {total}</p>
-          <h2 className="mt-1 text-2xl font-semibold">{piece.name}</h2>
-          <p className="mt-1 text-[#6B6B6B]">{formatRupiah(piece.price)}</p>
+          {...fade}
+          className="pointer-events-none absolute inset-0 rounded-3xl bg-white shadow-2xl"
+        />
 
-          <div role="group" aria-label="Pilih tampak" className="mt-5 flex gap-5 border-b border-[#EDEDED] text-sm">
-            {VIEWS.map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={view === key}
-                className="-mb-px cursor-pointer border-b-2 border-transparent pb-2 text-[#6B6B6B] aria-pressed:border-[#171717] aria-pressed:text-[#171717]"
-                onClick={() => setView(key)}
-              >
-                {label}
-              </button>
-            ))}
+        <div className="relative mx-auto grid w-full max-w-5xl items-center gap-6 p-5 md:grid-cols-[1.2fr_1fr] md:gap-12 md:p-10">
+          <div className="flex min-w-0 items-center justify-center gap-3 sm:gap-5">
+            <motion.button {...fade} type="button" aria-label="Sebelumnya" className={arrowClass} onClick={() => onNavigate(-1)}>
+            ‹
+            </motion.button>
+            <motion.img
+              key={piece.id}
+              layoutId={isOpened ? piece.id : undefined}
+              src={color.images[view]}
+              // Foto kecil jadi latar sementara selama foto besar belum selesai diunduh
+              style={{
+                backgroundImage: color.thumbs[view] ? `url(${color.thumbs[view]})` : undefined,
+                backgroundSize: 'contain',
+                backgroundRepeat: 'no-repeat',
+                backgroundPosition: 'center',
+              }}
+              alt={`${piece.name} ${color.label}, tampak ${view === 'serong' ? 'samping' : view}`}
+              className="aspect-[4/5] min-w-0 flex-1 max-w-[min(62vw,46vh)] object-contain drop-shadow-[0_24px_20px_rgba(0,0,0,0.15)] md:max-w-[min(34vw,68vh)]"
+              initial={isOpened ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={isOpened ? undefined : { opacity: 0 }}
+              transition={transition}
+            />
+            <motion.button {...fade} type="button" aria-label="Berikutnya" className={arrowClass} onClick={() => onNavigate(1)}>
+            ›
+            </motion.button>
           </div>
 
-          <p className="mt-5 mb-2 text-xs text-[#6B6B6B]">Warna: {color.label}</p>
-          <ColorTags colors={piece.colors} selectedKey={color.key} onSelect={setColorKey} />
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            className="relative"
+          >
+            <p className="text-xs text-[#6B6B6B]">{position} / {total}</p>
+            <h2 className="mt-1 text-2xl font-semibold">{piece.name}</h2>
+            <p className="mt-1 text-[#6B6B6B]">{formatRupiah(piece.price)}</p>
 
-          <p className="mt-5 mb-2 text-xs text-[#6B6B6B]">Ukuran</p>
-          <div role="group" aria-label="Pilih ukuran" className="flex gap-2">
-            {SIZES.map((item) => (
-              <button
-                key={item}
-                type="button"
-                aria-pressed={size === item}
-                className="size-10 cursor-pointer rounded-full border border-[#EDEDED] text-sm aria-pressed:border-[#1B2CC1] aria-pressed:bg-[#1B2CC1] aria-pressed:text-white"
-                onClick={() => setSize(item)}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
+            <div role="group" aria-label="Pilih tampak" className="mt-5 flex gap-5 border-b border-[#EDEDED] text-sm">
+              {VIEWS.map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={view === key}
+                  className="-mb-px cursor-pointer border-b-2 border-transparent pb-2 text-[#6B6B6B] aria-pressed:border-[#171717] aria-pressed:text-[#171717]"
+                  onClick={() => setView(key)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
 
-          <button type="button" disabled className="mt-6 w-full rounded-full bg-[#1B2CC1] py-3 text-sm font-medium text-white disabled:opacity-50">
+            <p className="mt-5 mb-2 text-xs text-[#6B6B6B]">Warna: {color.label}</p>
+            <ColorTags colors={piece.colors} selectedKey={color.key} onSelect={setColorKey} />
+
+            <p className="mt-5 mb-2 text-xs text-[#6B6B6B]">Ukuran</p>
+            <div role="group" aria-label="Pilih ukuran" className="flex gap-2">
+              {SIZES.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  aria-pressed={size === item}
+                  className="size-10 cursor-pointer rounded-full border border-[#EDEDED] text-sm aria-pressed:border-[#1B2CC1] aria-pressed:bg-[#1B2CC1] aria-pressed:text-white"
+                  onClick={() => setSize(item)}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+
+            <button type="button" disabled className="mt-6 w-full rounded-full bg-[#1B2CC1] py-3 text-sm font-medium text-white disabled:opacity-50">
             Tambah ke keranjang
-          </button>
-          <p className="mt-2 text-center text-xs text-[#6B6B6B]">Keranjang segera hadir</p>
-        </motion.div>
+            </button>
+            <p className="mt-2 text-center text-xs text-[#6B6B6B]">Keranjang segera hadir</p>
+          </motion.div>
+        </div>
       </div>
 
       {/* Ikut menghilang cepat saat panel ditutup, tidak menunggu animasi baju kembali ke tali */}
