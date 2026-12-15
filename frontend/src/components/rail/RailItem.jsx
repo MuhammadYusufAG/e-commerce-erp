@@ -5,7 +5,7 @@ import { formatRupiah } from '../../utils/format.js';
 // Label harga singkat, contoh 89000 menjadi "89rb"
 const shortPrice = (price) => `${Math.round(price / 1000)}rb`;
 
-export default function RailItem({ piece, isOpened, transition, style, onHover, onSelect }) {
+export default function RailItem({ piece, isOpened, transition, swing, style, onHover, onSelect }) {
   const [isActive, setIsActive] = useState(false);
   const color = piece.colors.find((item) => item.key === piece.colorKey);
   const reduceMotion = useReducedMotion();
@@ -21,8 +21,8 @@ export default function RailItem({ piece, isOpened, transition, style, onHover, 
       aria-label={`${piece.name}, ${formatRupiah(piece.price)}`}
       aria-haspopup="dialog"
       className="absolute aspect-[4/5] cursor-pointer"
-      // Membesar dari titik kait, jadi kait tetap menempel di tali
-      style={{ ...style, originY: color.hook * 0.8, zIndex: isActive ? 10 : 0 }}
+      // Membesar dan berayun dari titik kait, jadi kait tetap menempel di tali
+      style={{ ...style, originY: color.hook * 0.8, rotate: swing, zIndex: isActive ? 10 : 0 }}
       animate={{ scale: isActive ? 1.1 : 1 }}
       transition={transition}
       onHoverStart={() => activate(true)}

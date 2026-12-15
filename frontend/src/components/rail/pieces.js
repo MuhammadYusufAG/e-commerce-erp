@@ -27,6 +27,12 @@ const PHOTOS = {
   'tanktop-navy': ALL_VIEWS,
   'tanktop-sage': ALL_VIEWS,
   'tanktop-marun': ALL_VIEWS,
+  'hoodie-gading': ALL_VIEWS,
+  'hoodie-hitam': ALL_VIEWS,
+  'hoodie-abu': ALL_VIEWS,
+  'hoodie-navy': ALL_VIEWS,
+  'hoodie-sage': ALL_VIEWS,
+  'hoodie-marun': ALL_VIEWS,
 };
 
 export const CATEGORIES = ['Semua', 'Kaos', 'Luaran', 'Kemeja', 'Tank top'];
@@ -35,7 +41,7 @@ export const CATEGORIES = ['Semua', 'Kaos', 'Luaran', 'Kemeja', 'Tank top'];
 export const PIECES = [
   ['kaos', 'Kaos polos', 'Kaos', 89000, ['hitam', 'krem', 'putih', 'navy', 'sage', 'marun']],
   ['tanktop', 'Tank top', 'Tank top', 69000, ['hitam', 'krem', 'putih', 'navy', 'sage', 'marun']],
-  ['hoodie', 'Hoodie', 'Luaran', 199000, ['gading', 'hitam']],
+  ['hoodie', 'Hoodie', 'Luaran', 199000, ['gading', 'hitam', 'abu', 'navy', 'sage', 'marun']],
   ['lavender', 'Kaos lengan pendek', 'Kaos', 95000, ['lavender', 'putih']],
   ['oversize', 'Kaos oversize', 'Kaos', 129000, ['sage', 'abu']],
   ['kemeja', 'Kemeja', 'Kemeja', 159000, ['biru', 'putih']],
