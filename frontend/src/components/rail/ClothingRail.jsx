@@ -58,7 +58,8 @@ export default function ClothingRail() {
     const controls = animate(element.scrollLeft, middle, {
       duration: 2.4,
       delay: 0.5,
-      ease: [0.45, 0, 0.2, 1],
+      // Mulai pelan, lalu berhenti agak mendadak supaya baju terayun seperti rel yang direm
+      ease: [0.45, 0, 0.8, 0.8],
       onUpdate: (value) => {
         element.scrollLeft = value;
       },
