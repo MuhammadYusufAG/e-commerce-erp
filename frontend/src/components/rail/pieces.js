@@ -93,6 +93,8 @@ export const PIECES = [
   colors: colorKeys.map((key) => {
     const photos = PHOTOS[`${id}-${key}`] ?? [];
     const image = (view) => `/rail/${id}-${key}-${view}.${photos.includes(view) ? 'webp' : 'svg'}`;
+    // Versi kecil (360 px) untuk rel, supaya beranda cepat dimuat; foto besar untuk panel detail
+    const thumb = (view) => (photos.includes(view) ? `/rail/kecil/${id}-${key}-${view}.webp` : image(view));
 
     return {
       key,
@@ -102,6 +104,7 @@ export const PIECES = [
       // Di tali: serong berputar ke depan, kalau keduanya foto asli atau keduanya sementara
       railTurns: photos.includes('serong') === photos.includes('depan'),
       images: { depan: image('depan'), serong: image('serong'), belakang: image('belakang') },
+      thumbs: { depan: thumb('depan'), serong: thumb('serong') },
     };
   }),
 }));

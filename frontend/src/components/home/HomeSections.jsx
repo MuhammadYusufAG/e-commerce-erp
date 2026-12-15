@@ -95,6 +95,8 @@ export default function HomeSections() {
               <img
                 src={piece.colors[0].images.depan}
                 alt=""
+                loading="lazy"
+                decoding="async"
                 className="mx-auto aspect-[4/5] w-4/5 object-contain transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-105"
               />
               <div className="mt-2 flex items-center justify-between">
@@ -121,6 +123,8 @@ export default function HomeSections() {
                 <img
                   src={piece.colors[0].images.depan}
                   alt={piece.name}
+                  loading="lazy"
+                  decoding="async"
                   className="aspect-[4/5] w-full object-contain p-4 transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
