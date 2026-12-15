@@ -12,12 +12,29 @@ const COLORS = {
   navy: { label: 'Navy', hex: '#26335c' },
 };
 
+// Foto asli (.webp) yang sudah ada per tampak; sisanya memakai gambar sementara (.svg)
+const ALL_VIEWS = ['depan', 'serong', 'belakang'];
+const PHOTOS = {
+  'kaos-hitam': ALL_VIEWS,
+  'kaos-krem': ALL_VIEWS,
+  'kaos-putih': ALL_VIEWS,
+  'kaos-navy': ALL_VIEWS,
+  'kaos-sage': ALL_VIEWS,
+  'kaos-marun': ALL_VIEWS,
+  'tanktop-hitam': ALL_VIEWS,
+  'tanktop-krem': ALL_VIEWS,
+  'tanktop-putih': ALL_VIEWS,
+  'tanktop-navy': ALL_VIEWS,
+  'tanktop-sage': ALL_VIEWS,
+  'tanktop-marun': ALL_VIEWS,
+};
+
 export const CATEGORIES = ['Semua', 'Kaos', 'Luaran', 'Kemeja', 'Tank top'];
 
 // Data dan gambar sementara, nanti diganti produk dari database
 export const PIECES = [
-  ['kaos', 'Kaos polos', 'Kaos', 89000, ['hitam', 'krem']],
-  ['tanktop', 'Tank top', 'Tank top', 69000, ['krem', 'hitam']],
+  ['kaos', 'Kaos polos', 'Kaos', 89000, ['hitam', 'krem', 'putih', 'navy', 'sage', 'marun']],
+  ['tanktop', 'Tank top', 'Tank top', 69000, ['hitam', 'krem', 'putih', 'navy', 'sage', 'marun']],
   ['hoodie', 'Hoodie', 'Luaran', 199000, ['gading', 'hitam']],
   ['lavender', 'Kaos lengan pendek', 'Kaos', 95000, ['lavender', 'putih']],
   ['oversize', 'Kaos oversize', 'Kaos', 129000, ['sage', 'abu']],
@@ -30,13 +47,25 @@ export const PIECES = [
   name,
   category,
   price,
-  colors: colorKeys.map((key) => ({
-    key,
-    ...COLORS[key],
-    images: {
-      depan: `/rail/${id}-${key}-depan.svg`,
-      serong: `/rail/${id}-${key}-serong.svg`,
-      belakang: `/rail/${id}-${key}-belakang.svg`,
-    },
-  })),
+  colors: colorKeys.map((key) => {
+    const photos = PHOTOS[`${id}-${key}`] ?? [];
+    const image = (view) => `/rail/${id}-${key}-${view}.${photos.includes(view) ? 'webp' : 'svg'}`;
+
+    return {
+      key,
+      ...COLORS[key],
+      // Jarak lengkung kait dari atas gambar, dibanding lebar gambar
+      hook: photos.includes('depan') ? 0.095 : 0.055,
+      // Di tali: serong berputar ke depan, kalau keduanya foto asli atau keduanya sementara
+      railTurns: photos.includes('serong') === photos.includes('depan'),
+      images: { depan: image('depan'), serong: image('serong'), belakang: image('belakang') },
+    };
+  }),
 }));
+
+// Isi tali: tiap warna digantung sebagai satu baju, diselang-seling per putaran warna
+const rounds = Math.max(...PIECES.map((piece) => piece.colors.length));
+export const RAIL_ENTRIES = Array.from({ length: rounds }, (_, round) => PIECES
+  .filter((piece) => piece.colors[round])
+  .map((piece) => ({ ...piece, id: `${piece.id}-${piece.colors[round].key}`, colorKey: piece.colors[round].key })))
+  .flat();

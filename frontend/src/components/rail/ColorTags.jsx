@@ -1,6 +1,6 @@
 export default function ColorTags({ colors, selectedKey, onSelect }) {
   return (
-    <div role="group" aria-label="Pilih warna" className="flex gap-3">
+    <div role="group" aria-label="Pilih warna" className="flex flex-wrap gap-2">
       {colors.map((color) => (
         <button
           key={color.key}

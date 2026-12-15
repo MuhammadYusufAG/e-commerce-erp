@@ -11,6 +11,8 @@
 }
 
 body {
+  /* bagian selebar layar (rel baju) tidak boleh memunculkan geser ke samping */
+  overflow-x: clip;
   background: #F2F1EC;
   color: #171717;
 }

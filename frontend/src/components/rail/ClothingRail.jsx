@@ -1,31 +1,49 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import RailItem from './RailItem.jsx';
 import PieceViewer from './PieceViewer.jsx';
-import { CATEGORIES, PIECES } from './pieces.js';
+import { RAIL_ENTRIES as PIECES } from './pieces.js';
+import { formatRupiah } from '../../utils/format.js';
+
+// Ukuran tali: tinggi ujung tali dan seberapa dalam tali melengkung ke bawah
+const ROPE_TOP = 14;
+const MIN_SLOT = 120;
 
 export default function ClothingRail() {
-  const [category, setCategory] = useState('Semua');
-  // openedId = pakaian yang diklik di rel, index = yang sedang dilihat
+  const wrapperRef = useRef(null);
+  const triggerRef = useRef(null);
+  const [wrapperWidth, setWrapperWidth] = useState(0);
+  const [hovered, setHovered] = useState(null);
+  // openedId = pakaian yang diklik di tali, index = yang sedang dilihat
   const [openedId, setOpenedId] = useState(null);
   const [index, setIndex] = useState(0);
-  const triggerRef = useRef(null);
   const reduceMotion = useReducedMotion();
   const transition = reduceMotion
     ? { duration: 0 }
     : { type: 'spring', stiffness: 200, damping: 24 };
 
-  const pieces = category === 'Semua'
-    ? PIECES
-    : PIECES.filter((piece) => piece.category === category);
+  // Lebar tali mengikuti lebar layar; di HP tali lebih panjang dan bisa digeser
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => setWrapperWidth(entry.contentRect.width));
+    observer.observe(wrapperRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const total = PIECES.length;
+  const trackWidth = Math.max(wrapperWidth, total * MIN_SLOT);
+  const slot = trackWidth / total;
+  const boxWidth = slot * 1.32;
+  const sag = Math.min(80, trackWidth * 0.06);
+  // Lengkung tali (parabola): 0 di ujung, paling dalam di tengah
+  const ropeY = (x) => ROPE_TOP + 4 * sag * x * (1 - x);
 
   const handleSelect = (piece, trigger) => {
     triggerRef.current = trigger;
-    setIndex(pieces.indexOf(piece));
+    setIndex(PIECES.indexOf(piece));
     setOpenedId(piece.id);
   };
 
-  const total = pieces.length;
   const handleNavigate = useCallback((step) => {
     setIndex((current) => (current + step + total) % total);
   }, [total]);
@@ -41,49 +59,87 @@ export default function ClothingRail() {
   return (
     <section
       aria-label="Rel baju"
-      className="relative overflow-hidden rounded-3xl bg-[linear-gradient(#f4f4f4,#dcdcdc)] pt-10 pb-6 shadow-inner"
+      // -mt-28 menarik rel ke atas sampai ke balik navbar, pt-38 mengganti jarak yang hilang
+      className="relative -mt-28 mx-[calc(50%-50vw)] overflow-hidden bg-[linear-gradient(#f7f3ec,#ece5d8)] pt-38 pb-6"
     >
       <div className="px-5 text-center">
-        <p className="text-xs tracking-[0.3em] text-[#6B6B6B] uppercase">Koleksi terbaru</p>
-        <h1 className="mt-1 text-4xl font-bold tracking-tight sm:text-6xl">Toko Fashion</h1>
+        <p className="text-[11px] tracking-[0.25em] text-[#6B6B6B] uppercase">
+          Koleksi baru · Kaos &amp; Luaran
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-5xl">
+          Pakaian yang <span className="text-[#9a9389]">pas di badan.</span>
+        </h1>
       </div>
 
-      <motion.div layoutScroll className="mt-8 snap-x overflow-x-auto [scrollbar-width:none]">
-        <div className="relative mx-auto flex w-max px-10 pt-6 pb-20 [--w:9rem] sm:[--w:11rem]">
-          {/* Posisi rel disamakan dengan lengkung kait di gambar */}
-          <div className="absolute inset-x-0 top-[calc(1.5rem+var(--w)*0.055-3px)] h-1.5 rounded-full bg-neutral-800 shadow-[0_4px_6px_rgba(0,0,0,0.25)]" />
-          <AnimatePresence mode="popLayout" initial={false}>
-            {pieces.map((piece) => (
-              <RailItem
-                key={piece.id}
-                piece={piece}
-                isOpened={openedId === piece.id}
-                transition={transition}
-                onSelect={handleSelect}
+      <motion.div ref={wrapperRef} layoutScroll className="mt-6 overflow-x-auto [scrollbar-width:none]">
+        {wrapperWidth > 0 && (
+          <div
+            className="relative"
+            style={{ width: trackWidth, height: ROPE_TOP + sag + boxWidth * 1.25 + 24 }}
+          >
+            <svg
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0"
+              width={trackWidth}
+              height={ROPE_TOP + sag + 6}
+            >
+              <path
+                d={`M0 ${ROPE_TOP} Q${trackWidth / 2} ${ROPE_TOP + 2 * sag} ${trackWidth} ${ROPE_TOP}`}
+                fill="none"
+                stroke="#b9a88f"
+                strokeWidth="2.5"
               />
-            ))}
-          </AnimatePresence>
-        </div>
+            </svg>
+            {PIECES.map((piece, i) => {
+              // Sedikit ke dalam supaya pakaian di ujung tidak terpotong
+              const center = 0.05 + ((i + 0.5) / total) * 0.9;
+              const hook = piece.colors.find((item) => item.key === piece.colorKey).hook;
+
+              return (
+                <RailItem
+                  key={piece.id}
+                  piece={piece}
+                  isOpened={openedId === piece.id}
+                  transition={transition}
+                  style={{
+                    left: center * trackWidth - boxWidth / 2,
+                    top: ropeY(center) - hook * boxWidth,
+                    width: boxWidth,
+                  }}
+                  onHover={setHovered}
+                  onSelect={handleSelect}
+                />
+              );
+            })}
+          </div>
+        )}
       </motion.div>
 
-      <div role="group" aria-label="Pilih jenis" className="mx-auto flex w-max max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1 shadow-md">
-        {CATEGORIES.map((item) => (
-          <button
-            key={item}
-            type="button"
-            aria-pressed={category === item}
-            className="shrink-0 cursor-pointer rounded-full px-4 py-1.5 text-sm aria-pressed:bg-[#1B2CC1] aria-pressed:text-white"
-            onClick={() => setCategory(item)}
-          >
-            {item}
-          </button>
-        ))}
+      <div className="mx-auto mt-2 flex max-w-6xl flex-col gap-3 px-5 text-sm sm:flex-row sm:items-end sm:justify-between">
+        <p aria-live="polite" className="min-h-10">
+          {hovered
+            ? (
+              <>
+                <span className="block font-semibold">{hovered.name}</span>
+                <span className="text-[#6B6B6B]">{formatRupiah(hovered.price)}</span>
+              </>
+            )
+            : <span className="text-[#6B6B6B]">Sorot pakaian · Klik untuk melihat lebih dekat</span>}
+        </p>
+        <div className="sm:text-right">
+          <p className="max-w-56 text-xs text-[#6B6B6B]">Katun pilihan, nyaman dipakai setiap hari.</p>
+          <Link to="/katalog" className="mt-1 inline-block border-b border-current text-xs font-medium">
+            Lihat katalog →
+          </Link>
+        </div>
       </div>
 
       <AnimatePresence>
         {openedId && (
           <PieceViewer
-            piece={pieces[index]}
+            piece={PIECES[index]}
+            position={index + 1}
+            total={total}
             openedId={openedId}
             transition={transition}
             onNavigate={handleNavigate}

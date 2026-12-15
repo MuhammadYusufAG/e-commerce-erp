@@ -1,14 +1,17 @@
 import { Outlet } from 'react-router';
 import StoreNavbar from '../components/StoreNavbar.jsx';
+import StoreFooter from '../components/StoreFooter.jsx';
 
 export default function StoreLayout() {
   return (
-    <>
+    // min-h-dvh + flex-1: kalau isi halaman pendek, main melebar sehingga footer tetap di bawah layar
+    <div className="flex min-h-dvh flex-col">
       <StoreNavbar />
-      <main className="mx-auto max-w-6xl px-5 py-6">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-6">
         {/* isi halaman tampil di sini */}
         <Outlet />
       </main>
-    </>
+      <StoreFooter />
+    </div>
   );
 }
