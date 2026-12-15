@@ -1,50 +1,73 @@
 import { useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { formatRupiah } from '../../utils/format.js';
 
-export default function RailItem({ ref, piece, isOpened, transition, onSelect }) {
+// Label harga singkat, contoh 89000 menjadi "89rb"
+const shortPrice = (price) => `${Math.round(price / 1000)}rb`;
+
+export default function RailItem({ piece, isOpened, transition, style, onHover, onSelect }) {
   const [isActive, setIsActive] = useState(false);
+  const color = piece.colors.find((item) => item.key === piece.colorKey);
+  const reduceMotion = useReducedMotion();
+
+  const activate = (value) => {
+    setIsActive(value);
+    onHover(value ? piece : null);
+  };
 
   return (
     <motion.button
-      ref={ref}
-      layout
       type="button"
       aria-label={`${piece.name}, ${formatRupiah(piece.price)}`}
       aria-haspopup="dialog"
-      className="relative -mx-3 aspect-[4/5] w-(--w) shrink-0 snap-center cursor-pointer"
-      style={{ originY: 0, zIndex: isActive ? 10 : 0 }}
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0, scale: isActive ? 1.12 : 1 }}
-      exit={{ opacity: 0, y: -20 }}
+      className="absolute aspect-[4/5] cursor-pointer"
+      // Membesar dari titik kait, jadi kait tetap menempel di tali
+      style={{ ...style, originY: color.hook * 0.8, zIndex: isActive ? 10 : 0 }}
+      animate={{ scale: isActive ? 1.1 : 1 }}
       transition={transition}
-      onHoverStart={() => setIsActive(true)}
-      onHoverEnd={() => setIsActive(false)}
+      onHoverStart={() => activate(true)}
+      onHoverEnd={() => activate(false)}
       // Fokus dari keyboard saja, supaya tidak tetap besar setelah diklik
-      onFocus={(event) => setIsActive(event.target.matches(':focus-visible'))}
-      onBlur={() => setIsActive(false)}
+      onFocus={(event) => activate(event.target.matches(':focus-visible'))}
+      onBlur={() => activate(false)}
       onClick={(event) => {
-        setIsActive(false);
+        activate(false);
         onSelect(piece, event.currentTarget);
       }}
     >
-      {/* layoutId sama dengan di PieceViewer, jadi gambar bergerak dari rel ke tengah */}
-      <motion.img
+      {/* layoutId sama dengan di PieceViewer, jadi gambar terbang dari tali ke panel */}
+      <motion.span
         layoutId={piece.id}
-        src={piece.colors[0].images.depan}
-        alt=""
-        className="absolute inset-0 size-full object-contain drop-shadow-[0_16px_14px_rgba(0,0,0,0.22)]"
+        className="absolute inset-0 block drop-shadow-[0_14px_12px_rgba(60,40,20,0.18)]"
         style={{ visibility: isOpened ? 'hidden' : 'visible' }}
         transition={transition}
-      />
-      <motion.span
-        className="absolute inset-x-0 top-full mt-1 text-center text-xs whitespace-nowrap"
-        initial={false}
-        animate={{ opacity: isActive ? 1 : 0 }}
       >
-        <span className="block font-semibold">{piece.name}</span>
-        <span className="text-[#6B6B6B]">{formatRupiah(piece.price)}</span>
+        {/* Di tali tampil serong; saat disorot berputar ke depan */}
+        <motion.img
+          // Kalau foto serong belum ada, pakai foto depan supaya ukurannya tidak loncat
+          src={color.railTurns ? color.images.serong : color.images.depan}
+          alt=""
+          className="absolute inset-0 size-full object-contain"
+          initial={false}
+          animate={{ opacity: isActive ? 0 : 1, rotateY: isActive && !reduceMotion ? 35 : 0 }}
+          transition={transition}
+        />
+        <motion.img
+          src={color.images.depan}
+          alt=""
+          className="absolute inset-0 size-full object-contain"
+          initial={false}
+          animate={{ opacity: isActive ? 1 : 0, rotateY: !isActive && !reduceMotion ? -35 : 0 }}
+          transition={transition}
+        />
       </motion.span>
+      <span
+        aria-hidden="true"
+        className="absolute top-[30%] right-[16%] rotate-6 rounded-sm bg-white px-1 py-0.5 text-[9px] leading-none font-medium text-[#171717] shadow-sm"
+        style={{ visibility: isOpened ? 'hidden' : 'visible' }}
+      >
+        {shortPrice(piece.price)}
+      </span>
     </motion.button>
   );
 }
