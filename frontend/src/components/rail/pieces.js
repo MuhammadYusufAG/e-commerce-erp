@@ -3,6 +3,7 @@ const COLORS = {
   krem: { label: 'Krem', hex: '#e8dcc0' },
   gading: { label: 'Putih gading', hex: '#faf7ef' },
   lavender: { label: 'Lavender', hex: '#b7a9d1' },
+  pink: { label: 'Merah muda', hex: '#d9a7aa' },
   putih: { label: 'Putih', hex: '#ffffff' },
   sage: { label: 'Hijau sage', hex: '#9caf94' },
   abu: { label: 'Abu tua', hex: '#4a4d50' },
@@ -51,16 +52,22 @@ const PHOTOS = {
   'jaket-sage': ALL_VIEWS,
   'jaket-krem': ALL_VIEWS,
   'jaket-abu': ALL_VIEWS,
+  'blus-lavender': ALL_VIEWS,
+  'blus-putih': ALL_VIEWS,
+  'blus-hitam': ALL_VIEWS,
+  'blus-pink': ALL_VIEWS,
+  'blus-krem': ALL_VIEWS,
+  'blus-sage': ALL_VIEWS,
 };
 
-export const CATEGORIES = ['Semua', 'Kaos', 'Luaran', 'Kemeja', 'Tank top'];
+export const CATEGORIES = ['Semua', 'Kaos', 'Luaran', 'Kemeja', 'Blus', 'Tank top'];
 
 // Data dan gambar sementara, nanti diganti produk dari database
 export const PIECES = [
   ['kaos', 'Kaos polos', 'Kaos', 89000, ['hitam', 'krem', 'putih', 'navy', 'sage', 'marun']],
   ['tanktop', 'Tank top', 'Tank top', 69000, ['hitam', 'krem', 'putih', 'navy', 'sage', 'marun']],
   ['hoodie', 'Hoodie', 'Luaran', 199000, ['gading', 'hitam', 'abu', 'navy', 'sage', 'marun']],
-  ['lavender', 'Kaos lengan pendek', 'Kaos', 95000, ['lavender', 'putih']],
+  ['blus', 'Blus lengan balon', 'Blus', 119000, ['lavender', 'putih', 'hitam', 'pink', 'krem', 'sage']],
   ['oversize', 'Kaos oversize', 'Kaos', 129000, ['sage', 'abu', 'hitam', 'krem', 'putih', 'navy']],
   ['kemeja', 'Kemeja', 'Kemeja', 159000, ['biru', 'putih', 'hitam', 'krem', 'navy', 'sage']],
   ['jaket', 'Jaket', 'Luaran', 249000, ['coklat', 'hitam', 'navy', 'sage', 'krem', 'abu']],
