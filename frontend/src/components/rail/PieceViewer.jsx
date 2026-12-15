@@ -178,14 +178,17 @@ export default function PieceViewer({ piece, position, total, openedId, transiti
         </motion.div>
       </div>
 
-      <button
+      {/* Ikut menghilang cepat saat panel ditutup, tidak menunggu animasi baju kembali ke tali */}
+      <motion.button
+        {...fade}
+        transition={{ duration: 0.15 }}
         ref={closeRef}
         type="button"
         className="absolute top-6 right-6 cursor-pointer rounded-full border border-[#EDEDED] bg-white px-3 py-1 text-xs sm:top-12 sm:right-12"
         onClick={(event) => onClose(event.detail === 0)}
       >
         Tutup ×
-      </button>
+      </motion.button>
     </div>
   );
 }
