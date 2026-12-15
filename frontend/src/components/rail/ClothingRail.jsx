@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import {
-  AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity,
+  AnimatePresence, animate, motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity,
 } from 'motion/react';
 import RailItem from './RailItem.jsx';
 import useDragScroll from './useDragScroll.js';
@@ -40,6 +40,47 @@ export default function ClothingRail() {
     observer.observe(wrapperRef.current);
     return () => observer.disconnect();
   }, []);
+
+  // Saat halaman dibuka, rel bergeser pelan dari ujung kiri ke tengah.
+  // Berhenti kalau pengunjung sudah menggeser sendiri.
+  const introDone = useRef(false);
+  useEffect(() => {
+    const element = wrapperRef.current;
+    if (wrapperWidth === 0 || introDone.current) return undefined;
+    const middle = (element.scrollWidth - element.clientWidth) / 2;
+    if (middle <= 0) return undefined;
+    if (reduceMotion) {
+      element.scrollLeft = middle;
+      introDone.current = true;
+      return undefined;
+    }
+
+    const controls = animate(element.scrollLeft, middle, {
+      duration: 2.4,
+      delay: 0.5,
+      ease: [0.45, 0, 0.2, 1],
+      onUpdate: (value) => {
+        element.scrollLeft = value;
+      },
+      onComplete: () => {
+        introDone.current = true;
+      },
+    });
+    const stop = () => {
+      introDone.current = true;
+      controls.stop();
+    };
+    element.addEventListener('pointerdown', stop);
+    element.addEventListener('wheel', stop, { passive: true });
+    element.addEventListener('touchstart', stop, { passive: true });
+
+    return () => {
+      controls.stop();
+      element.removeEventListener('pointerdown', stop);
+      element.removeEventListener('wheel', stop);
+      element.removeEventListener('touchstart', stop);
+    };
+  }, [wrapperWidth, reduceMotion]);
 
   const total = PIECES.length;
   const trackWidth = Math.max(wrapperWidth, total * MIN_SLOT);
