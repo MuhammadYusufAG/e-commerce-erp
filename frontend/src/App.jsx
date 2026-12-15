@@ -15,6 +15,7 @@ import Orders from './pages/store/Orders.jsx';
 import AdminOrders from './pages/admin/Orders.jsx';
 import AdminPayments from './pages/admin/Payments.jsx';
 import AdminUsers from './pages/admin/Users.jsx';
+import AdminStock from './pages/admin/Stock.jsx';
 
 export default function App() {
   return (
@@ -35,7 +36,7 @@ export default function App() {
           </Route>
           <Route path="admin" element={<AdminLayout />}>
             <Route index element={<ComingSoon title="Dashboard" />} />
-            <Route path="stok" element={<ComingSoon title="Stok" />} />
+            <Route path="stok" element={<AdminStock />} />
             <Route path="produk" element={<ComingSoon title="Produk" />} />
             <Route path="pesanan" element={<AdminOrders />} />
             <Route path="pembayaran" element={<AdminPayments />} />
