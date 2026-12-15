@@ -11,6 +11,7 @@ import Cart from './pages/store/Cart.jsx';
 import Register from './pages/store/Register.jsx';
 import Checkout from './pages/store/Checkout.jsx';
 import OrderDetail from './pages/store/OrderDetail.jsx';
+import Orders from './pages/store/Orders.jsx';
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
             <Route path="produk/:slug" element={<ProductDetail/>} />
             <Route path="keranjang" element={<Cart />} />
             <Route path="checkout" element={<Checkout />} />
+            <Route path="pesanan" element={<Orders />} />
             <Route path="pesanan/:id" element={<OrderDetail />} />
             <Route path="masuk" element={<Login />} />
             <Route path="daftar" element={<Register />} />

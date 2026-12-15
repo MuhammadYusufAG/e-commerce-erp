@@ -1,12 +1,17 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router';
+import { useAuth } from '../auth/auth-context.js';
 
 const LINKS = [
   { to: '/', label: 'Beranda' },
   { to: '/katalog', label: 'Katalog' },
   { to: '/keranjang', label: 'Keranjang' },
-  { to: '/masuk', label: 'Masuk' },
 ];
+
+// Sudah login: Pesanan dan Akun. Belum login: Masuk. Halaman /masuk menampilkan akun kalau sudah login.
+const userLinks = (user) => (user
+  ? [{ to: '/pesanan', label: 'Pesanan' }, { to: '/masuk', label: 'Akun' }]
+  : [{ to: '/masuk', label: 'Masuk' }]);
 
 const linkClass = ({ isActive }) => `block rounded-full px-4 py-2 text-sm font-medium transition-colors ${isActive ? 'bg-accent text-white' : 'hover:bg-accent-soft'}`;
 
@@ -16,6 +21,9 @@ const isChromium = /Chrome/.test(navigator.userAgent);
 export default function StoreNavbar() {
   // menu untuk layar HP
   const [isOpen, setIsOpen] = useState(false);
+  const { user, isLoading } = useAuth();
+  // Selama sesi dipulihkan, tombol masuk/akun belum ditampilkan supaya tidak berkedip
+  const links = isLoading ? LINKS : [...LINKS, ...userLinks(user)];
 
   return (
     <header className="sticky top-0 z-10 p-3">
@@ -40,7 +48,7 @@ export default function StoreNavbar() {
           {isOpen ? 'Tutup' : 'Menu'}
         </button>
         <ul id="menu-toko" className={`w-full flex-col gap-1 sm:flex sm:w-auto sm:flex-row ${isOpen ? 'flex' : 'hidden'}`}>
-          {LINKS.map((link) => (
+          {links.map((link) => (
             <li key={link.to}>
               <NavLink to={link.to} onClick={() => setIsOpen(false)} className={linkClass}>{link.label}</NavLink>
             </li>

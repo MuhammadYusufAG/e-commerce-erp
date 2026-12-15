@@ -4,17 +4,7 @@ import QRCode from 'qrcode';
 import { useAuth } from '../../auth/auth-context.js';
 import { formatRupiah } from '../../utils/format.js';
 import RequiredMark from '../../components/RequiredMark.jsx';
-
-// Label dan warna untuk setiap status pesanan
-const STATUS = {
-  // Nama status mengikuti database, jadi ditulis sebagai string
-  'menunggu_pembayaran': ['Menunggu pembayaran', 'bg-amber-100 text-amber-800'],
-  'menunggu_verifikasi': ['Bukti bayar sedang diperiksa', 'bg-accent-soft text-accent'],
-  diproses: ['Diproses', 'bg-accent-soft text-accent'],
-  dikirim: ['Dikirim', 'bg-accent-soft text-accent'],
-  selesai: ['Selesai', 'bg-green-100 text-green-800'],
-  dibatalkan: ['Dibatalkan', 'bg-neutral-200 text-neutral-600'],
-};
+import { statusOf } from '../../utils/order-status.js';
 
 const PROOF_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const MAX_PROOF_SIZE = 2 * 1024 * 1024; // sama dengan batas di server
@@ -190,7 +180,7 @@ export default function OrderDetail() {
   }
 
   const { order } = result;
-  const [statusLabel, statusClass] = STATUS[order.status] ?? [order.status, 'bg-neutral-200'];
+  const [statusLabel, statusClass] = statusOf(order.status);
   const isQris = order.payment?.method === 'qris';
   const needsPayment = isQris && order.status === 'menunggu_pembayaran';
 
@@ -254,7 +244,10 @@ export default function OrderDetail() {
         </section>
       )}
 
-      <Link to="/" className="inline-block text-sm text-accent">← Lanjut belanja</Link>
+      <div className="flex gap-4 text-sm">
+        <Link to="/pesanan" className="text-accent">← Semua pesanan</Link>
+        <Link to="/" className="text-[#6B6B6B] hover:text-accent">Lanjut belanja</Link>
+      </div>
     </div>
   );
 }
