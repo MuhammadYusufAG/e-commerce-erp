@@ -108,6 +108,17 @@ export default function ClothingRail() {
     }
   }, []);
 
+  // Saat panel terbuka, unduh duluan foto baju sebelum dan sesudahnya
+  useEffect(() => {
+    if (!openedId) return;
+    [index - 1, index + 1].forEach((i) => {
+      const neighbor = PIECES[(i + total) % total];
+      const color = neighbor.colors.find((item) => item.key === neighbor.colorKey);
+      const image = new Image();
+      image.src = color.images.depan;
+    });
+  }, [openedId, index, total]);
+
   return (
     <section
       aria-label="Rel baju"
