@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { api } from '../../api/client.js';
 import { useAuth } from '../../auth/auth-context.js';
 import { formatRupiah } from '../../utils/format.js';
@@ -124,7 +124,7 @@ export default function Checkout() {
   const [isAddingAddress, setIsAddingAddress] = useState(false);
   const [isOrdering, setIsOrdering] = useState(false);
   const [orderError, setOrderError] = useState('');
-  const [order, setOrder] = useState(null);
+  const navigate = useNavigate();
 
   // Keranjang, alamat, dan metode kirim diambil bersamaan
   useEffect(() => {
@@ -151,25 +151,6 @@ export default function Checkout() {
   if (isAuthLoading) return <CheckoutSkeleton />;
   if (!user) return <Navigate to="/masuk" replace />;
   if (loadError) return <p role="alert">{loadError}</p>;
-
-  // Pesanan berhasil dibuat: keranjang sudah dikosongkan oleh server
-  if (order) {
-    return (
-      <div className="mx-auto max-w-md rounded-3xl bg-white p-6 text-center">
-        <p className="text-xs tracking-widest text-[#6B6B6B] uppercase">Pesanan dibuat</p>
-        <h1 className="mt-1 text-2xl font-semibold">{order.order_number}</h1>
-        <p className="mt-2 text-3xl font-semibold text-accent">{formatRupiah(order.total)}</p>
-        <p className="mt-4 text-sm text-[#6B6B6B]">
-          {order.payment?.method === 'qris'
-            ? 'Silakan bayar lewat QRIS, lalu unggah bukti bayar. Halaman pembayaran menyusul di langkah berikutnya.'
-            : 'Pesanan akan segera diproses. Siapkan uang tunai saat kurir datang.'}
-        </p>
-        <Link to="/" className="mt-6 inline-block rounded-full bg-accent px-6 py-3 text-sm font-medium text-white">
-          Kembali belanja
-        </Link>
-      </div>
-    );
-  }
 
   if (!data) return <CheckoutSkeleton />;
   // Tidak bisa checkout dengan keranjang kosong
@@ -202,7 +183,8 @@ export default function Checkout() {
           paymentMethod: payment,
         }),
       });
-      setOrder(result.order);
+      // Pesanan dibuat dan keranjang dikosongkan server; lanjut ke halaman pesanan (QRIS/COD)
+      navigate(`/pesanan/${result.order.id}`, { replace: true });
     } catch (err) {
       setOrderError(err.message);
       setIsOrdering(false);
