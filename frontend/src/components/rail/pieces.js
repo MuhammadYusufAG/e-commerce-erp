@@ -21,8 +21,8 @@ const PHOTOS = {
   'kaos-navy': ALL_VIEWS,
   'kaos-sage': ALL_VIEWS,
   'kaos-marun': ALL_VIEWS,
-  'tanktop-hitam': ['depan'],
-  'tanktop-krem': ['depan'],
+  'tanktop-hitam': ALL_VIEWS,
+  'tanktop-krem': ALL_VIEWS,
 };
 
 export const CATEGORIES = ['Semua', 'Kaos', 'Luaran', 'Kemeja', 'Tank top'];
