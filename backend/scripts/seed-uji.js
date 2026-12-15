@@ -1,4 +1,4 @@
-// Produk uji seharga Rp 1.000, untuk mencoba checkout dan scan QRIS dengan nominal kecil.
+// Produk uji seharga Rp 1.000 dan ongkir gratis, untuk mencoba checkout dan scan QRIS dengan nominal kecil.
 // Tidak tampil di gantungan beranda, hanya di katalog.
 // Jalankan dari folder backend: node scripts/seed-uji.js (aman dijalankan ulang)
 import 'dotenv/config';
@@ -48,4 +48,15 @@ check('foto', await supabase
     url: '/rail/kaos-hitam-depan.webp',
   }, { onConflict: 'product_id,color,view', ignoreDuplicates: true }));
 
-console.log(`Selesai: ${product.name} (/produk/${product.slug}) Rp ${product.price}`);
+// Ongkir gratis untuk uji coba. Tabel ini tidak punya kolom unik, jadi dicek dulu supaya tidak dobel.
+// Nonaktifkan (is_active = false) sebelum toko dipakai pembeli sungguhan.
+const FREE_SHIPPING = { name: 'Gratis', area: 'Uji coba', cost: 0 };
+const existing = check('ongkir', await supabase
+  .from('shipping_methods').select('id')
+  .eq('name', FREE_SHIPPING.name).eq('area', FREE_SHIPPING.area)
+  .maybeSingle());
+if (!existing) {
+  check('ongkir', await supabase.from('shipping_methods').insert(FREE_SHIPPING));
+}
+
+console.log(`Selesai: ${product.name} (/produk/${product.slug}) Rp ${product.price}, ongkir ${FREE_SHIPPING.name} (${FREE_SHIPPING.area}) Rp 0`);
