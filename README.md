@@ -13,8 +13,12 @@ Proyek Kerja Praktek Sistem Informasi: toko online fashion untuk pria dan wanita
 | Backend: pesanan (COD) | selesai |
 | Backend: pengelolaan pesanan oleh admin | selesai |
 | Backend: pembayaran QRIS | sudah dibuat, belum diuji |
-| Backend: stok masuk, keuangan, dan fitur ERP lain | belum |
-| Frontend | belum |
+| Backend: stok masuk/keluar dan stok menipis | selesai |
+| Backend: laporan keuangan | selesai |
+| Backend: retur, CRM, analitik, konten | belum |
+| Frontend: beranda (rel baju, bagian beranda, peta, footer) | selesai, data masih contoh |
+| Frontend: katalog dan login | selesai |
+| Frontend: detail produk, keranjang, checkout, halaman admin | belum |
 
 Rencana lengkap, ERD, dan daftar fitur ada di [PLAN.md](PLAN.md). Bagian struktur folder dan alamat endpoint di sana masih usulan awal; yang berlaku adalah kode dan README ini.
 
@@ -22,7 +26,8 @@ Rencana lengkap, ERD, dan daftar fitur ada di [PLAN.md](PLAN.md). Bagian struktu
 
 - **Backend:** Node.js, Express 5, Zod, jsonwebtoken, bcryptjs
 - **Database:** Supabase (PostgreSQL)
-- **Frontend (rencana):** React, Vite, Tailwind CSS, motion
+- **Frontend:** React 19, Vite, Tailwind CSS v4, React Router, motion, font Poppins
+- **Hosting dan CI:** Vercel (frontend dan backend), GitHub Actions
 
 ## Menjalankan backend
 
@@ -50,6 +55,7 @@ Jalankan file di [backend/database](backend/database) pada **SQL Editor** Supaba
 | `007-orders.sql` | pesanan, pembayaran, pengiriman, catatan stok, contoh ongkir |
 | `008-create-order.sql` | fungsi `create_order` |
 | `009-update-order-status.sql` | fungsi `update_order_status` |
+| `010-stock-finance.sql` | catatan keuangan dan penyesuaian stok |
 
 Di **Storage**, buat juga dua bucket:
 
@@ -162,6 +168,24 @@ Pembayaran tidak terdeteksi otomatis, admin memeriksa mutasi lalu mengonfirmasi.
 
 Urutan status: `diproses` → `dikirim` → `selesai`. Pesanan `menunggu_pembayaran` atau `diproses` yang belum dibayar bisa `dibatalkan`, dan stoknya kembali. Pesanan COD menjadi lunas saat `selesai`.
 
+### Stok (admin gudang)
+
+"Admin gudang" berarti token milik `super_admin` atau `admin_gudang`.
+
+| Method | Alamat | Fungsi | Body | Token |
+|---|---|---|---|---|
+| GET | `/admin/stock/low` | varian yang stoknya menipis | – | admin gudang |
+| GET | `/admin/stock/movements` | riwayat keluar-masuk stok | – | admin gudang |
+| POST | `/admin/stock/movements` | tambah atau kurangi stok | `variantId`, `type` (`masuk` atau `keluar`), `qty`, `unitCost` (opsional), `note` (opsional) | admin gudang |
+
+### Keuangan (admin keuangan)
+
+| Method | Alamat | Fungsi | Body | Token |
+|---|---|---|---|---|
+| GET | `/admin/finance/summary` | total pemasukan, pengeluaran, dan laba | query `from`, `to` (opsional, `YYYY-MM-DD`) | admin keuangan |
+| GET | `/admin/finance/entries` | daftar catatan keuangan | query `from`, `to` (opsional) | admin keuangan |
+| POST | `/admin/finance/entries` | catat pemasukan atau pengeluaran manual | `type` (`pemasukan` atau `pengeluaran`), `category`, `amount`, `note` (opsional), `entryDate` (opsional) | admin keuangan |
+
 ### Umum
 
 Token dikirim lewat header `Authorization: Bearer <accessToken>`. Access token berlaku 15 menit, refresh token 7 hari.
@@ -187,3 +211,60 @@ backend/src/
   exceptions/        jenis-jenis error
   utils/             koneksi Supabase dan bentuk balasan
 ```
+
+## Menjalankan frontend
+
+Jalankan backend dulu, lalu di terminal lain:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Buka `http://localhost:5173`. Saat pengembangan, permintaan ke `/api/...` diteruskan ke backend di `http://localhost:3000` (lihat [vite.config.js](frontend/vite.config.js)).
+
+| Alamat | Halaman |
+|---|---|
+| `/` | beranda: rel baju, keunggulan, kategori, terlaris, promo, cara belanja, testimoni, FAQ, peta lokasi |
+| `/katalog` | daftar produk |
+| `/masuk` | login |
+| `/admin` | panel admin (masih kerangka) |
+
+Halaman lain masih bertuliskan "segera hadir".
+
+### Rel baju di beranda
+
+Pakaian digantung di tali melengkung. Saat disorot, pakaian berputar dari tampak serong ke depan; saat diklik, panel detail terbuka dengan pilihan warna dan tampak depan, serong, dan belakang.
+
+Data pakaian ada di [pieces.js](frontend/src/components/rail/pieces.js). Fotonya disimpan di `frontend/public/rail/` dengan nama:
+
+```
+<pakaian>-<warna>-<depan|serong|belakang>.webp
+```
+
+Contoh: `tanktop-hitam-serong.webp`. Foto harus berlatar transparan. Pakaian yang belum punya foto memakai gambar sementara `.svg`. Setelah menambah foto, daftarkan namanya di `PHOTOS` di `pieces.js`.
+
+Alamat toko, jam buka, dan telepon pada peta masih contoh, diubah di `STORE` dalam [HomeSections.jsx](frontend/src/components/home/HomeSections.jsx).
+
+### Struktur frontend
+
+```
+frontend/src/
+  App.jsx            daftar alamat halaman
+  api/               pemanggilan backend
+  auth/              status login
+  layouts/           kerangka toko dan admin
+  pages/store/       halaman toko
+  components/rail/   rel baju di beranda
+  components/home/   bagian-bagian beranda
+  utils/             format rupiah
+```
+
+## Deploy dan CI
+
+- Setiap pull request dan push ke `master` diperiksa GitHub Actions: `npm run lint` dan `npm run build` untuk backend dan frontend.
+- Vercel membuat preview untuk setiap cabang dan memperbarui production saat `master` berubah.
+- Di production, `/api/...` dari frontend diteruskan ke backend Vercel lewat [frontend/vercel.json](frontend/vercel.json).
+
+Alur kerja: buat cabang baru dari `master`, commit, push, buat pull request, tunggu pengecekan lolos, lalu merge.
