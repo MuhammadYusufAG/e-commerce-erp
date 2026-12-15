@@ -8,6 +8,7 @@ const LINKS = [
   { to: '/admin/pembayaran', label: 'Pembayaran', roles: ['super_admin', 'admin_keuangan'] },
   { to: '/admin/stok', label: 'Stok', roles: ['super_admin', 'admin_gudang'] },
   { to: '/admin/produk', label: 'Produk', roles: ['super_admin', 'admin_gudang'] },
+  { to: '/admin/pengguna', label: 'Pengguna', roles: ['super_admin'] },
 ];
 
 const linkClass = ({ isActive }) => `block rounded-xl px-4 py-2 text-sm font-medium ${isActive ? 'bg-accent text-white' : 'hover:bg-accent-soft'}`;
