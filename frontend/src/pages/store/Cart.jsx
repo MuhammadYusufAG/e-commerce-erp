@@ -171,9 +171,9 @@ export default function Cart() {
             <span className="font-semibold">{formatRupiah(cart.subtotal)}</span>
           </div>
           <p className="mt-1 text-xs text-[#6B6B6B]">Ongkir dihitung saat checkout</p>
-          <button type="button" disabled className="mt-4 w-full rounded-full bg-accent py-3 text-sm font-medium text-white disabled:opacity-50">
+          <Link to="/checkout" className="mt-4 block w-full rounded-full bg-accent py-3 text-center text-sm font-medium text-white">
             Checkout
-          </button>
+          </Link>
         </aside>
       </div>
     </>
