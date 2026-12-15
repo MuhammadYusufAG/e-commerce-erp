@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { useAuth } from '../../auth/auth-context.js';
 
 const inputClass = 'mt-1 w-full rounded-xl border border-neutral-200 bg-white px-4 py-2';
@@ -54,6 +55,10 @@ export default function Login() {
       <button type="submit" disabled={isSubmitting} className="mt-5 w-full rounded-full bg-accent py-2 font-medium text-white disabled:opacity-50">
         {isSubmitting ? 'Memproses...' : 'Masuk'}
       </button>
+
+      <p className="mt-4 text-center text-sm text-neutral-500">
+        Belum punya akun? <Link to="/daftar" className="font-medium text-accent">Daftar</Link>
+      </p>
     </form>
   );
 }

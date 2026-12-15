@@ -18,7 +18,24 @@ export default function ProductDetail() {
   const [qty, setQty] = useState(1);
   const [isAdding, setIsAdding] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [cartItems, setCartItems] = useState([]); // isi keranjang, untuk tahu yang sudah dimasukkan
   const { user, authApi } = useAuth();
+
+  // Ambil keranjang kalau sudah login, supaya jumlah yang ditawarkan tidak melebihi sisa stok
+  useEffect(() => {
+    if (!user) return;
+    let ignore = false;
+    authApi('/carts')
+      .then((data) => {
+        if (!ignore) setCartItems(data.items);
+      })
+      .catch(() => {
+        // keranjang gagal dimuat: server tetap memeriksa stok saat menambah
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [user, authApi]);
 
   useEffect(() => {
     let ignore = false; // abaikan jawaban lama kalau slug sudah berganti
@@ -63,8 +80,17 @@ export default function ProductDetail() {
   // Pakai ukuran pilihan pengguna kalau stoknya ada; kalau tidak, ukuran pertama yang masih ada stok
   const variant = sizes.find((item) => item.size === sizeChoice && item.stock > 0)
     ?? sizes.find((item) => item.stock > 0);
-  // Jumlah tidak boleh melebihi stok varian terpilih
-  const amount = Math.min(qty, variant?.stock ?? 1);
+  // Jumlah varian ini yang sudah ada di keranjang
+  const inCart = user
+    ? (cartItems.find((item) => item.variant.id === variant?.id)?.qty ?? 0)
+    : 0;
+  // Yang masih bisa ditambahkan = stok dikurangi isi keranjang
+  const available = variant ? Math.max(0, variant.stock - inCart) : 0;
+  const amount = Math.max(1, Math.min(qty, available));
+
+  let buttonLabel = 'Tambah ke keranjang';
+  if (isAdding) buttonLabel = 'Menambahkan...';
+  else if (variant && available === 0) buttonLabel = 'Semua stok sudah di keranjang';
 
   const handleAddToCart = async () => {
     setIsAdding(true);
@@ -76,6 +102,9 @@ export default function ProductDetail() {
         body: JSON.stringify({ variantId: variant.id, qty: amount }),
       });
       setNotice({ ok: true, text: `${product.name} (${color}, ${variant.size}) masuk keranjang` });
+      setQty(1);
+      // Perbarui isi keranjang supaya sisa yang bisa ditambah ikut berkurang
+      setCartItems((await authApi('/carts')).items);
     } catch (err) {
       setNotice({ ok: false, text: err.message });
     } finally {
@@ -152,6 +181,7 @@ export default function ProductDetail() {
           </div>
           <p className="mt-2 text-xs text-[#6B6B6B]">
             {variant ? `Stok tersisa ${variant.stock}` : 'Stok warna ini habis'}
+            {inCart > 0 && ` · di keranjangmu ${inCart}, bisa tambah ${available} lagi`}
           </p>
 
           <p className="mt-6 mb-2 text-xs text-[#6B6B6B]">Jumlah</p>
@@ -169,7 +199,7 @@ export default function ProductDetail() {
             <button
               type="button"
               aria-label="Tambah jumlah"
-              disabled={!variant || amount >= variant.stock}
+              disabled={amount >= available}
               onClick={() => setQty(amount + 1)}
               className="size-10 text-lg disabled:text-[#BDBDBD]"
             >
@@ -180,11 +210,11 @@ export default function ProductDetail() {
           {user ? (
             <button
               type="button"
-              disabled={!variant || isAdding}
+              disabled={available === 0 || isAdding}
               onClick={handleAddToCart}
               className="mt-6 w-full rounded-full bg-accent py-3 text-sm font-medium text-white disabled:opacity-50"
             >
-              {isAdding ? 'Menambahkan...' : 'Tambah ke keranjang'}
+              {buttonLabel}
             </button>
           ) : (
             <Link to="/masuk" className="mt-6 block w-full rounded-full bg-accent py-3 text-center text-sm font-medium text-white">

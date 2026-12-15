@@ -14,7 +14,8 @@ const checkError = (error) => {
   throw error;
 };
 
-const checkStock = async (variantId, qty) => {
+// inCart = jumlah yang sudah ada di keranjang, supaya pesannya jelas masih bisa tambah berapa
+const checkStock = async (variantId, qty, inCart = 0) => {
   const { data, error } = await supabase
     .from('product_variants')
     .select('stock, product:products(is_active)')
@@ -22,7 +23,16 @@ const checkStock = async (variantId, qty) => {
     .maybeSingle();
   checkError(error);
   if (!data || !data.product.is_active) throw new NotFoundError('Produk tidak ditemukan');
-  if (qty > data.stock) throw new InvariantError(`Stok tidak cukup, tersisa ${data.stock}`);
+  if (qty <= data.stock) return;
+
+  const canAdd = Math.max(0, data.stock - inCart);
+  if (inCart > 0 && canAdd === 0) {
+    throw new InvariantError(`Semua stok (${data.stock}) sudah ada di keranjangmu`);
+  }
+  if (inCart > 0) {
+    throw new InvariantError(`Di keranjang sudah ada ${inCart}, hanya bisa tambah ${canAdd} lagi`);
+  }
+  throw new InvariantError(`Stok tidak cukup, tersisa ${data.stock}`);
 };
 
 class CartRepository {
@@ -42,8 +52,9 @@ class CartRepository {
       .maybeSingle();
     checkError(current.error);
 
-    const total = (current.data?.qty ?? 0) + qty;
-    await checkStock(variantId, total);
+    const inCart = current.data?.qty ?? 0;
+    const total = inCart + qty;
+    await checkStock(variantId, total, inCart);
 
     const { data, error } = await supabase
       .from('cart_items')

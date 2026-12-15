@@ -48,6 +48,12 @@ export default function AuthProvider({ children }) {
     setUser(profile);
   };
 
+  // Daftar akun baru, lalu langsung masuk dengan email dan password yang sama
+  const register = async (form) => {
+    await api('/users', jsonRequest('POST', form));
+    await login(form.email, form.password);
+  };
+
   const logout = async () => {
     const refreshToken = localStorage.getItem(KEY);
     try {
@@ -79,7 +85,7 @@ export default function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext value={{ user, isLoading, login, logout, authApi }}>
+    <AuthContext value={{ user, isLoading, login, register, logout, authApi }}>
       {children}
     </AuthContext>
   );
