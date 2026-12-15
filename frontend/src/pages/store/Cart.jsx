@@ -1,0 +1,124 @@
+import { useEffect, useState } from 'react';
+import { Link, Navigate } from 'react-router';
+import { useAuth } from '../../auth/auth-context.js';
+import { formatRupiah } from '../../utils/format.js';
+
+// Foto depan sesuai warna varian, kalau tidak ada pakai foto pertama
+const photoOf = (variant) => variant.product.images.find(
+  (image) => image.color?.toLowerCase() === variant.color.toLowerCase() && image.view === 'depan',
+) ?? variant.product.images[0];
+
+// Kerangka abu-abu berkedip selama data dimuat, bentuknya meniru isi keranjang
+function CartSkeleton() {
+  const block = 'rounded-full bg-[#EDEDED] motion-safe:animate-pulse';
+
+  return (
+    <div role="status">
+      <span className="sr-only">Memuat keranjang...</span>
+      <div className={`h-9 w-40 ${block}`} />
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
+        <ul className="space-y-3">
+          {[1, 2, 3].map((n) => (
+            <li key={n} className="flex gap-4 rounded-3xl bg-white p-3">
+              <div className="size-24 shrink-0 rounded-2xl bg-[#EDEDED] motion-safe:animate-pulse" />
+              <div className="flex-1 space-y-2 py-1">
+                <div className={`h-4 w-1/2 ${block}`} />
+                <div className={`h-3 w-1/4 ${block}`} />
+                <div className={`h-3 w-1/3 ${block}`} />
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <div className="space-y-3 rounded-3xl bg-white p-5">
+          <div className={`h-4 w-full ${block}`} />
+          <div className={`h-3 w-1/2 ${block}`} />
+          <div className={`h-11 w-full ${block}`} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Cart() {
+  const { user, isLoading: isAuthLoading, authApi } = useAuth();
+  const [cart, setCart] = useState(null); // { items, subtotal } dari server
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!user) return;
+    let ignore = false;
+    authApi('/carts')
+      .then((data) => {
+        if (!ignore) setCart(data);
+      })
+      .catch((err) => {
+        if (!ignore) setError(err.message);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [user, authApi]);
+
+  if (isAuthLoading) return <CartSkeleton />;
+  // Keranjang hanya untuk yang sudah login
+  if (!user) return <Navigate to="/masuk" replace />;
+  if (error) return <p role="alert">{error}</p>;
+  if (!cart) return <CartSkeleton />;
+
+  if (cart.items.length === 0) {
+    return (
+      <div className="py-16 text-center">
+        <h1 className="text-2xl font-semibold">Keranjang masih kosong</h1>
+        <Link to="/katalog" className="mt-4 inline-block rounded-full bg-accent px-6 py-3 text-sm font-medium text-white">
+          Mulai belanja
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <h1 className="text-3xl font-semibold">Keranjang</h1>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px] lg:items-start">
+        {/* Daftar barang */}
+        <ul className="space-y-3">
+          {cart.items.map(({ id, qty, variant }) => {
+            const photo = photoOf(variant);
+            return (
+              <li key={id} className="flex gap-4 rounded-3xl bg-white p-3">
+                <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-accent-soft">
+                  {photo
+                    ? <img src={photo.url} alt="" className="h-full w-full object-contain" />
+                    : <span className="text-xs text-[#6B6B6B]">Tanpa foto</span>}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <Link to={`/produk/${variant.product.slug}`} className="font-medium hover:text-accent">
+                    {variant.product.name}
+                  </Link>
+                  <p className="text-sm text-[#6B6B6B]">{variant.color} · {variant.size}</p>
+                  <p className="mt-1 text-sm">{qty} × {formatRupiah(variant.product.price)}</p>
+                </div>
+                <p className="font-semibold">{formatRupiah(qty * variant.product.price)}</p>
+              </li>
+            );
+          })}
+        </ul>
+
+        {/* Ringkasan */}
+        <aside className="rounded-3xl bg-white p-5">
+          <div className="flex justify-between text-sm">
+            <span className="text-[#6B6B6B]">Subtotal</span>
+            <span className="font-semibold">{formatRupiah(cart.subtotal)}</span>
+          </div>
+          <p className="mt-1 text-xs text-[#6B6B6B]">Ongkir dihitung saat checkout</p>
+          <button type="button" disabled className="mt-4 w-full rounded-full bg-accent py-3 text-sm font-medium text-white disabled:opacity-50">
+            Checkout
+          </button>
+        </aside>
+      </div>
+    </>
+  );
+}

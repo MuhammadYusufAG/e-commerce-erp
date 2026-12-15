@@ -7,6 +7,7 @@ import ComingSoon from './pages/store/ComingSoon.jsx';
 import Catalog from './pages/store/Catalog.jsx';
 import Login from './pages/store/Login.jsx';
 import ProductDetail from './pages/store/ProductDetail.jsx';
+import Cart from './pages/store/Cart.jsx';
 
 export default function App() {
   return (
@@ -17,7 +18,7 @@ export default function App() {
             <Route index element={<Home />} />
             <Route path="katalog" element={<Catalog />} />
             <Route path="produk/:slug" element={<ProductDetail/>} />
-            <Route path="keranjang" element={<ComingSoon title="Keranjang" />} />
+            <Route path="keranjang" element={<Cart />} />
             <Route path="masuk" element={<Login />} />
             <Route path="*" element={<ComingSoon title="Halaman tidak ditemukan" />} />
           </Route>
