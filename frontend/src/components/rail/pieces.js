@@ -58,6 +58,12 @@ const PHOTOS = {
   'blus-pink': ALL_VIEWS,
   'blus-krem': ALL_VIEWS,
   'blus-sage': ALL_VIEWS,
+  'panjang-marun': ALL_VIEWS,
+  'panjang-abu': ALL_VIEWS,
+  'panjang-hitam': ALL_VIEWS,
+  'panjang-putih': ALL_VIEWS,
+  'panjang-krem': ALL_VIEWS,
+  'panjang-navy': ALL_VIEWS,
 };
 
 export const CATEGORIES = ['Semua', 'Kaos', 'Luaran', 'Kemeja', 'Blus', 'Tank top'];
@@ -71,7 +77,7 @@ export const PIECES = [
   ['oversize', 'Kaos oversize', 'Kaos', 129000, ['sage', 'abu', 'hitam', 'krem', 'putih', 'navy']],
   ['kemeja', 'Kemeja', 'Kemeja', 159000, ['biru', 'putih', 'hitam', 'krem', 'navy', 'sage']],
   ['jaket', 'Jaket', 'Luaran', 249000, ['coklat', 'hitam', 'navy', 'sage', 'krem', 'abu']],
-  ['panjang', 'Kaos lengan panjang', 'Kaos', 109000, ['marun', 'abu']],
+  ['panjang', 'Kaos lengan panjang', 'Kaos', 109000, ['marun', 'abu', 'hitam', 'putih', 'krem', 'navy']],
   ['sweater', 'Sweater', 'Luaran', 179000, ['navy', 'krem']],
 ].map(([id, name, category, price, colorKeys]) => ({
   id,
