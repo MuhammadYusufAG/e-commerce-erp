@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
-  <path d="M200 60V30c0-15 22-15 22 0" fill="none" stroke="#777" stroke-width="5"/><path d="M90 105L200 60l110 45" fill="none" stroke="#b08850" stroke-width="12"/>
-  <path d="M155 75L200 95 245 75 325 118 365 375 328 385 292 215V430H108V215L72 385 35 375 75 118Z" fill="#8b6a4e" stroke="#00000033" stroke-width="2"/><path d="M155 75L170 135 200 95 230 135 245 75M200 95V430M135 300L165 355M265 300L235 355M108 402H292" fill="none" stroke="#00000033" stroke-width="2"/>
-</svg>
