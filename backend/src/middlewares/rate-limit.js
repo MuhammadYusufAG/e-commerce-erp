@@ -16,4 +16,7 @@ export const loginLimiter = limiter(5, 'Terlalu banyak percobaan login, coba lag
   skipSuccessfulRequests: true,
 });
 
-export const registerLimiter = limiter(10, 'Terlalu banyak pendaftaran, coba lagi nanti');
+// hanya pendaftaran yang berhasil yang dihitung
+export const registerLimiter = limiter(10, 'Terlalu banyak pendaftaran, coba lagi nanti', {
+  skipFailedRequests: true,
+});
