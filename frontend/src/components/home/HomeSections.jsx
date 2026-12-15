@@ -38,7 +38,7 @@ const STORE = {
   address: 'Jl. Contoh No. 1, Jakarta Pusat, DKI Jakarta 10110',
   mapQuery: 'Monumen Nasional, Jakarta',
   hours: 'Senin–Sabtu, 09.00–17.00',
-  phone: '0812-0000-0000',
+  phone: '0882-1086-1851',
 };
 
 const mapEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(STORE.mapQuery)}&z=15&output=embed`;
@@ -129,9 +129,10 @@ export default function HomeSections() {
                 />
               </div>
               <h3 className="mt-3 text-sm font-medium">{piece.name}</h3>
-              <div className="mt-1 flex items-center justify-between gap-2">
+              {/* flex-wrap: di HP yang sempit, bulatan warna turun ke bawah harga, tidak keluar dari kartu */}
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 <p className="font-semibold text-accent">{formatRupiah(piece.price)}</p>
-                <div className="flex -space-x-1" aria-label={`${piece.colors.length} warna`}>
+                <div role="img" className="flex shrink-0 -space-x-1" aria-label={`${piece.colors.length} warna`}>
                   {piece.colors.slice(0, 4).map((color) => (
                     <span key={color.key} className="size-3.5 rounded-full border border-white ring-1 ring-[#EDEDED]" style={{ background: color.hex }} />
                   ))}
