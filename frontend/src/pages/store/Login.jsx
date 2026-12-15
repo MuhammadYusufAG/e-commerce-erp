@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../../auth/auth-context.js';
+import RequiredMark from '../../components/RequiredMark.jsx';
 
 const inputClass = 'mt-1 w-full rounded-xl border border-neutral-200 bg-white px-4 py-2';
 
@@ -39,14 +40,15 @@ export default function Login() {
   return (
     <form onSubmit={handleSubmit} className="mx-auto max-w-sm rounded-3xl bg-white p-6">
       <h1 className="text-2xl font-semibold">Masuk</h1>
+      <p className="mt-1 text-xs text-neutral-500">Kolom bertanda <span className="text-red-600">*</span> wajib diisi</p>
 
       <label className="mt-4 block text-sm font-medium">
-        Email
+        Email<RequiredMark />
         <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={inputClass} />
       </label>
 
       <label className="mt-3 block text-sm font-medium">
-        Password
+        Password<RequiredMark />
         <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
       </label>
 

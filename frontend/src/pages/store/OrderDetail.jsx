@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router';
 import QRCode from 'qrcode';
 import { useAuth } from '../../auth/auth-context.js';
 import { formatRupiah } from '../../utils/format.js';
+import RequiredMark from '../../components/RequiredMark.jsx';
 
 // Label dan warna untuk setiap status pesanan
 const STATUS = {
@@ -108,7 +109,7 @@ function QrisPayment({ order, onUploaded }) {
 
       <form onSubmit={handleUpload} className="mt-5 border-t border-[#EDEDED] pt-5">
         <label className="block text-sm font-medium">
-          Bukti bayar
+          Bukti bayar<RequiredMark />
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp"

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { useAuth } from '../../auth/auth-context.js';
+import RequiredMark from '../../components/RequiredMark.jsx';
 
 const inputClass = 'mt-1 w-full rounded-xl border border-neutral-200 bg-white px-4 py-2 font-normal placeholder:text-neutral-400';
 
@@ -41,25 +42,26 @@ export default function Register() {
   return (
     <form onSubmit={handleSubmit} className="mx-auto max-w-sm rounded-3xl bg-white p-6">
       <h1 className="text-2xl font-semibold">Daftar</h1>
+      <p className="mt-1 text-xs text-neutral-500">Kolom bertanda <span className="text-red-600">*</span> wajib diisi</p>
 
       <label className="mt-4 block text-sm font-medium">
-        Nama
+        Nama<RequiredMark />
         <input required minLength={3} maxLength={50} autoComplete="name" placeholder="Contoh: Budi Santoso" value={form.name} onChange={update('name')} className={inputClass} />
       </label>
 
       <label className="mt-3 block text-sm font-medium">
-        Email
+        Email<RequiredMark />
         <input type="email" required maxLength={100} autoComplete="email" placeholder="Contoh: budi@gmail.com" value={form.email} onChange={update('email')} className={inputClass} />
       </label>
 
       <label className="mt-3 block text-sm font-medium">
-        Password
+        Password<RequiredMark />
         <input type="password" required minLength={8} maxLength={50} autoComplete="new-password" placeholder="Buat password" value={form.password} onChange={update('password')} className={inputClass} />
         <span className="mt-1 block text-xs font-normal text-neutral-500">Minimal 8 karakter, ada huruf dan angka</span>
       </label>
 
       <label className="mt-3 block text-sm font-medium">
-        Konfirmasi password
+        Konfirmasi password<RequiredMark />
         <input type="password" required maxLength={50} autoComplete="new-password" placeholder="Ketik ulang password" value={form.confirmPassword} onChange={update('confirmPassword')} className={inputClass} />
       </label>
 
