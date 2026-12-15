@@ -74,19 +74,21 @@ const PHOTOS = {
 
 export const CATEGORIES = ['Semua', 'Kaos', 'Luaran', 'Kemeja', 'Blus', 'Tank top'];
 
-// Data dan gambar sementara, nanti diganti produk dari database
+// Baju di gantungan. slug sama dengan produk di database (diisi oleh backend/scripts/seed-rail.js),
+// jadi panel bisa mengambil stok dan id varian untuk keranjang.
 export const PIECES = [
-  ['kaos', 'Kaos polos', 'Kaos', 89000, ['hitam', 'krem', 'putih', 'navy', 'sage', 'marun']],
-  ['tanktop', 'Tank top', 'Tank top', 69000, ['hitam', 'krem', 'putih', 'navy', 'sage', 'marun']],
-  ['hoodie', 'Hoodie', 'Luaran', 199000, ['gading', 'hitam', 'abu', 'navy', 'sage', 'marun']],
-  ['blus', 'Blus lengan balon', 'Blus', 119000, ['lavender', 'putih', 'hitam', 'pink', 'krem', 'sage']],
-  ['oversize', 'Kaos oversize', 'Kaos', 129000, ['sage', 'abu', 'hitam', 'krem', 'putih', 'navy']],
-  ['kemeja', 'Kemeja', 'Kemeja', 159000, ['biru', 'putih', 'hitam', 'krem', 'navy', 'sage']],
-  ['jaket', 'Jaket', 'Luaran', 249000, ['coklat', 'hitam', 'navy', 'sage', 'krem', 'abu']],
-  ['panjang', 'Kaos lengan panjang', 'Kaos', 109000, ['marun', 'abu', 'hitam', 'putih', 'krem', 'navy']],
-  ['sweater', 'Sweater', 'Luaran', 179000, ['navy', 'krem', 'hitam', 'abu', 'sage', 'marun']],
-].map(([id, name, category, price, colorKeys]) => ({
+  ['kaos', 'kaos-polos', 'Kaos polos', 'Kaos', 89000, ['hitam', 'krem', 'putih', 'navy', 'sage', 'marun']],
+  ['tanktop', 'tank-top', 'Tank top', 'Tank top', 69000, ['hitam', 'krem', 'putih', 'navy', 'sage', 'marun']],
+  ['hoodie', 'hoodie', 'Hoodie', 'Luaran', 199000, ['gading', 'hitam', 'abu', 'navy', 'sage', 'marun']],
+  ['blus', 'blus-lengan-balon', 'Blus lengan balon', 'Blus', 119000, ['lavender', 'putih', 'hitam', 'pink', 'krem', 'sage']],
+  ['oversize', 'kaos-oversize', 'Kaos oversize', 'Kaos', 129000, ['sage', 'abu', 'hitam', 'krem', 'putih', 'navy']],
+  ['kemeja', 'kemeja', 'Kemeja', 'Kemeja', 159000, ['biru', 'putih', 'hitam', 'krem', 'navy', 'sage']],
+  ['jaket', 'jaket', 'Jaket', 'Luaran', 249000, ['coklat', 'hitam', 'navy', 'sage', 'krem', 'abu']],
+  ['panjang', 'kaos-lengan-panjang', 'Kaos lengan panjang', 'Kaos', 109000, ['marun', 'abu', 'hitam', 'putih', 'krem', 'navy']],
+  ['sweater', 'sweater', 'Sweater', 'Luaran', 179000, ['navy', 'krem', 'hitam', 'abu', 'sage', 'marun']],
+].map(([id, slug, name, category, price, colorKeys]) => ({
   id,
+  slug,
   name,
   category,
   price,
