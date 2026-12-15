@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { motion } from 'motion/react';
 import ColorTags from './ColorTags.jsx';
+import { api } from '../../api/client.js';
+import { useAuth } from '../../auth/auth-context.js';
 import { formatRupiah } from '../../utils/format.js';
 
 const VIEWS = [
@@ -25,17 +28,104 @@ export default function PieceViewer({ piece, position, total, openedId, transiti
   const [colorKey, setColorKey] = useState(piece.colorKey ?? piece.colors[0].key);
   const [size, setSize] = useState('M');
   const [pieceId, setPieceId] = useState(piece.id);
+  const [qty, setQty] = useState(1);
+  const [isAdding, setIsAdding] = useState(false);
+  const [notice, setNotice] = useState(null);
+  // Data produk dari database (stok dan id varian), disimpan bersama slug-nya
+  const [detail, setDetail] = useState({ slug: null, product: null });
+  const [cartItems, setCartItems] = useState([]);
+  const { user, authApi } = useAuth();
+  const navigate = useNavigate();
 
   // Pilihan diulang dari awal saat pindah ke pakaian lain
   if (pieceId !== piece.id) {
     setPieceId(piece.id);
     setView('depan');
     setColorKey(piece.colorKey ?? piece.colors[0].key);
+    setQty(1);
+    setNotice(null);
   }
 
   const color = piece.colors.find((item) => item.key === colorKey) ?? piece.colors[0];
   // Hanya pakaian yang diklik di tali yang terbang dari tali ke panel
   const isOpened = piece.id === openedId;
+
+  // Ambil stok dan varian produk ini dari server
+  useEffect(() => {
+    let ignore = false;
+    api(`/products/${piece.slug}`)
+      .then((data) => {
+        if (!ignore) setDetail({ slug: piece.slug, product: data.product });
+      })
+      .catch(() => {
+        if (!ignore) setDetail({ slug: piece.slug, product: null });
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [piece.slug]);
+
+  // Isi keranjang, supaya jumlah yang ditawarkan tidak melebihi sisa stok
+  useEffect(() => {
+    if (!user) return;
+    let ignore = false;
+    authApi('/carts')
+      .then((data) => {
+        if (!ignore) setCartItems(data.items);
+      })
+      .catch(() => {
+        // gagal dimuat: server tetap memeriksa stok saat menambah
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [user, authApi]);
+
+  // undefined = masih memuat, null = produk belum ada di database
+  const product = detail.slug === piece.slug ? detail.product : undefined;
+  const variants = product?.variants.filter((item) => item.color === color.label) ?? [];
+  const stockOf = (sizeName) => variants.find((item) => item.size === sizeName)?.stock ?? 0;
+  // Ukuran pilihan kalau stoknya ada; kalau tidak, ukuran pertama yang masih ada stok
+  const variant = variants.find((item) => item.size === size && item.stock > 0)
+    ?? SIZES.map((sizeName) => variants.find((item) => item.size === sizeName))
+      .find((item) => item?.stock > 0);
+  const activeSize = variant?.size ?? size;
+  const inCart = user
+    ? (cartItems.find((item) => item.variant.id === variant?.id)?.qty ?? 0)
+    : 0;
+  const available = variant ? Math.max(0, variant.stock - inCart) : 0;
+  const amount = Math.max(1, Math.min(qty, available));
+
+  let stockText = 'Memuat stok...';
+  if (product === null) stockText = 'Stok belum tersedia';
+  else if (product && !variant) stockText = 'Stok warna ini habis';
+  else if (variant) {
+    stockText = `Stok tersisa ${variant.stock}`;
+    if (inCart > 0) stockText += ` · di keranjangmu ${inCart}, bisa tambah ${available} lagi`;
+  }
+
+  let buttonLabel = 'Tambah ke keranjang';
+  if (isAdding) buttonLabel = 'Menambahkan...';
+  else if (variant && available === 0) buttonLabel = 'Semua stok sudah di keranjang';
+
+  const handleAddToCart = async () => {
+    setIsAdding(true);
+    setNotice(null);
+    try {
+      await authApi('/carts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ variantId: variant.id, qty: amount }),
+      });
+      setNotice({ ok: true, text: `${amount} ${piece.name} (${color.label}, ${variant.size}) masuk keranjang` });
+      setQty(1);
+      setCartItems((await authApi('/carts')).items);
+    } catch (err) {
+      setNotice({ ok: false, text: err.message });
+    } finally {
+      setIsAdding(false);
+    }
+  };
 
   // Unduh duluan foto yang mungkin dipilih, supaya ganti tampak/warna langsung berganti
   useEffect(() => {
@@ -164,19 +254,74 @@ export default function PieceViewer({ piece, position, total, openedId, transiti
                 <button
                   key={item}
                   type="button"
-                  aria-pressed={size === item}
-                  className="size-10 cursor-pointer rounded-full border border-[#EDEDED] text-sm aria-pressed:border-[#1B2CC1] aria-pressed:bg-[#1B2CC1] aria-pressed:text-white"
+                  aria-pressed={activeSize === item}
+                  // Ukuran yang stoknya habis dicoret dan tidak bisa dipilih
+                  disabled={Boolean(product) && stockOf(item) === 0}
+                  className="size-10 cursor-pointer rounded-full border border-[#EDEDED] text-sm aria-pressed:border-[#1B2CC1] aria-pressed:bg-[#1B2CC1] aria-pressed:text-white disabled:cursor-not-allowed disabled:text-[#BDBDBD] disabled:line-through"
                   onClick={() => setSize(item)}
                 >
                   {item}
                 </button>
               ))}
             </div>
+            <p className="mt-2 text-xs text-[#6B6B6B]">{stockText}</p>
 
-            <button type="button" disabled className="mt-6 w-full rounded-full bg-[#1B2CC1] py-3 text-sm font-medium text-white disabled:opacity-50">
-            Tambah ke keranjang
-            </button>
-            <p className="mt-2 text-center text-xs text-[#6B6B6B]">Keranjang segera hadir</p>
+            <p className="mt-5 mb-2 text-xs text-[#6B6B6B]">Jumlah</p>
+            <div className="inline-flex items-center rounded-full border border-[#EDEDED]">
+              <button
+                type="button"
+                aria-label="Kurangi jumlah"
+                disabled={amount <= 1}
+                onClick={() => setQty(amount - 1)}
+                className="size-10 cursor-pointer text-lg disabled:cursor-not-allowed disabled:text-[#BDBDBD]"
+              >
+                −
+              </button>
+              <span className="w-8 text-center text-sm">{amount}</span>
+              <button
+                type="button"
+                aria-label="Tambah jumlah"
+                disabled={amount >= available}
+                onClick={() => setQty(amount + 1)}
+                className="size-10 cursor-pointer text-lg disabled:cursor-not-allowed disabled:text-[#BDBDBD]"
+              >
+                +
+              </button>
+            </div>
+
+            {user ? (
+              <button
+                type="button"
+                disabled={available === 0 || isAdding}
+                onClick={handleAddToCart}
+                className="mt-6 w-full cursor-pointer rounded-full bg-[#1B2CC1] py-3 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {buttonLabel}
+              </button>
+            ) : (
+              // Tombol (bukan link) supaya ikut putaran Tab di dalam dialog
+              <button
+                type="button"
+                onClick={() => navigate('/masuk')}
+                className="mt-6 w-full cursor-pointer rounded-full bg-[#1B2CC1] py-3 text-sm font-medium text-white"
+              >
+                Masuk untuk belanja
+              </button>
+            )}
+
+            {notice && (
+              <p role="status" className={`mt-2 text-center text-xs ${notice.ok ? 'text-[#1B2CC1]' : 'text-red-600'}`}>
+                {notice.text}
+                {notice.ok && (
+                  <>
+                    {' · '}
+                    <button type="button" onClick={() => navigate('/keranjang')} className="cursor-pointer font-medium underline">
+                      Lihat keranjang
+                    </button>
+                  </>
+                )}
+              </p>
+            )}
           </motion.div>
         </div>
       </div>
