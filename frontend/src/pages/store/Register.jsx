@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { useAuth } from '../../auth/auth-context.js';
 import RequiredMark from '../../components/RequiredMark.jsx';
+import { FormSkeleton } from '../../components/Skeleton.jsx';
 
 const inputClass = 'mt-1 w-full rounded-xl border border-neutral-200 bg-white px-4 py-2 font-normal placeholder:text-neutral-400';
 
@@ -35,7 +36,7 @@ export default function Register() {
     setIsSubmitting(false);
   };
 
-  if (isLoading) return <p>Memuat...</p>;
+  if (isLoading) return <FormSkeleton fields={5} />;
   // Setelah berhasil daftar, user langsung masuk dan diarahkan ke beranda
   if (user) return <Navigate to="/" replace />;
 

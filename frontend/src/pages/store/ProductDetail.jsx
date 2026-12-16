@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { api } from '../../api/client.js';
 import { formatRupiah } from '../../utils/format.js';
 import { useAuth } from '../../auth/auth-context.js';
+import { ProductSkeleton } from '../../components/Skeleton.jsx';
 
 const VIEW_ORDER = ['depan', 'serong', 'belakang'];
 const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
@@ -55,7 +56,7 @@ export default function ProductDetail() {
   // Masih memuat kalau hasil yang tersimpan bukan milik slug sekarang
   const isLoading = result.slug !== slug;
 
-  if (isLoading) return <p>Memuat produk...</p>;
+  if (isLoading) return <ProductSkeleton />;
   if (error) {
     return (
       <div>

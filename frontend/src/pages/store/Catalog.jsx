@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api/client.js';
 import ProductCard from '../../components/ProductCard.jsx';
+import { CatalogSkeleton } from '../../components/Skeleton.jsx';
 
 export default function Catalog() {
   const [products, setProducts] = useState([]);
@@ -24,7 +25,7 @@ export default function Catalog() {
     : products;
   const filters = [{ id: '', name: 'Semua' }, ...categories];
 
-  if (isLoading) return <p>Memuat produk...</p>;
+  if (isLoading) return <CatalogSkeleton />;
   if (error) return <p role="alert">{error}</p>;
 
   return (
