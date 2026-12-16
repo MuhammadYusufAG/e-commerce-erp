@@ -7,7 +7,7 @@ const ROLES = [
   ['super_admin', 'Super admin', 'Akun admin dan pengaturan toko'],
   ['admin_gudang', 'Admin gudang', 'Pesanan, retur, pengiriman, stok, produk'],
   ['admin_keuangan', 'Admin keuangan', 'Pembayaran, keuangan, pengembalian dana'],
-  ['cs', 'Customer service', 'Melihat pesanan dan retur'],
+  ['cs', 'Customer service', 'Melihat pelanggan, pesanan, dan retur'],
 ];
 
 const roleLabel = (role) => ROLES.find(([key]) => key === role)?.[1] ?? role;

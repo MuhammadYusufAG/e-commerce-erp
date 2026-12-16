@@ -5,6 +5,7 @@ import { AdminSkeleton } from '../components/Skeleton.jsx';
 // roles = peran yang boleh membuka menu itu, sama dengan pembatasan di backend
 const LINKS = [
   { to: '/admin', label: 'Dashboard' },
+  { to: '/admin/pelanggan', label: 'Pelanggan', roles: ['cs'] },
   { to: '/admin/pesanan', label: 'Pesanan', roles: ['admin_gudang', 'cs'] },
   { to: '/admin/retur', label: 'Retur', roles: ['admin_gudang', 'admin_keuangan', 'cs'] },
   { to: '/admin/pembayaran', label: 'Pembayaran', roles: ['admin_keuangan'] },

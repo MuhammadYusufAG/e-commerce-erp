@@ -311,7 +311,7 @@ export default function Dashboard() {
                   <p className="text-sm text-white/80">Kelola akun di menu <Link to="/admin/pengguna" className="underline">Admin</Link> dan data toko di <Link to="/admin/pengaturan" className="underline">Pengaturan</Link>.</p>
                 )}
                 {can('cs') && (
-                  <p className="text-sm text-white/80">Bantu pelanggan lewat menu <Link to="/admin/pesanan" className="underline">Pesanan</Link> dan <Link to="/admin/retur" className="underline">Retur</Link>.</p>
+                  <p className="text-sm text-white/80">Bantu pelanggan lewat menu <Link to="/admin/pelanggan" className="underline">Pelanggan</Link>, <Link to="/admin/pesanan" className="underline">Pesanan</Link> dan <Link to="/admin/retur" className="underline">Retur</Link>.</p>
                 )}
               </div>
             </section>

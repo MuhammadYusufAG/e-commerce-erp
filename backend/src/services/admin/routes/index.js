@@ -7,7 +7,7 @@ import authorize from '../../../middlewares/authorize.js';
 
 const router = Router();
 const superAdmin = [authenticateToken, authorize('super_admin')];
-const customerService = [authenticateToken, authorize('super_admin', 'cs')];
+const customerService = [authenticateToken, authorize('cs')];
 
 router.get('/admin/users', superAdmin, getUsers);
 router.post('/admin/users', superAdmin, validate(createAdminSchema), createAdmin);

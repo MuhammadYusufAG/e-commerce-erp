@@ -22,16 +22,20 @@ class AdminRepository {
 
   async getCustomers() {
     const { data, error } = await supabase
-      .from('users').select(COLUMNS)
+      .from('users').select(`${COLUMNS}, orders(count)`)
       .eq('role', 'pelanggan')
       .order('name');
     checkError(error);
-    return data;
+    return data.map(({ orders, ...customer }) => ({ ...customer, orderCount: orders[0]?.count ?? 0 }));
   }
 
   async getCustomerOrders(userId) {
     const { data, error } = await supabase
-      .from('orders').select('id, order_number, status, total, created_at')
+      .from('orders')
+      .select(`id, order_number, status, total, created_at,
+        items:order_items(product_name, qty),
+        payment:payments(method),
+        shipment:shipments(tracking_number)`)
       .eq('user_id', userId)
       .order('created_at', { ascending: false });
     checkError(error);
