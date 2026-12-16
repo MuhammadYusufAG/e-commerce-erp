@@ -4,6 +4,7 @@ import QRCode from 'qrcode';
 import { useAuth } from '../../auth/auth-context.js';
 import { formatRupiah } from '../../utils/format.js';
 import RequiredMark from '../../components/RequiredMark.jsx';
+import ReturnSection from '../../components/ReturnSection.jsx';
 import { statusOf } from '../../utils/order-status.js';
 
 const PROOF_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -243,6 +244,8 @@ export default function OrderDetail() {
           </p>
         </section>
       )}
+
+      {order.status === 'selesai' && <ReturnSection orderId={order.id} />}
 
       <div className="flex gap-4 text-sm">
         <Link to="/pesanan" className="text-accent">← Semua pesanan</Link>
