@@ -515,7 +515,10 @@ export default function ProductEditor() {
           <InfoForm
             key={product?.id ?? 'baru'}
             product={product}
-            categories={categories}
+            // kategori nonaktif tidak ada di daftar, tapi produk lama tetap harus menampilkannya
+            categories={product?.category && !categories.some((category) => category.id === product.category.id)
+              ? [...categories, product.category]
+              : categories}
             onSaved={onInfoSaved}
             onCategoryAdded={(category) => setCategories([...categories, category])}
           />

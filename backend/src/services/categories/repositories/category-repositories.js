@@ -32,6 +32,16 @@ class CategoryRepository {
     return data;
   }
 
+  // untuk admin: termasuk yang nonaktif, beserta jumlah produknya
+  async getAllCategories() {
+    const { data, error } = await supabase
+      .from('categories')
+      .select(`${COLUMNS}, products(count)`)
+      .order('name');
+    if (error) throw error;
+    return data.map(({ products, ...category }) => ({ ...category, productCount: products[0]?.count ?? 0 }));
+  }
+
   async updateCategory(id, { name, isActive }) {
     const { data, error } = await supabase
       .from('categories')

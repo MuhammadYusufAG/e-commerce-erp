@@ -10,6 +10,12 @@ export const getCategories = async (req, res) => {
   return response(res, 200, 'Daftar kategori', { categories });
 };
 
+export const getAllCategories = async (req, res) => {
+  const categories = await categoryRepository.getAllCategories();
+
+  return response(res, 200, 'Semua kategori', { categories });
+};
+
 export const createCategory = async (req, res) => {
   const category = await categoryRepository.addCategory(req.validated);
 

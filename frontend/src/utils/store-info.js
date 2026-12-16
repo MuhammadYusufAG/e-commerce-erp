@@ -57,6 +57,6 @@ export const whatsappUrl = (phone, text) => `https://wa.me/${phone.replace(/\D/g
 export const FAQS = [
   { q: 'Bagaimana cara bayar dengan QRIS?', a: 'Setelah checkout, scan QRIS yang muncul, bayar sesuai nominal, lalu unggah bukti bayar. Admin akan mengonfirmasi pesanan Anda.' },
   { q: 'Apakah bisa bayar di tempat (COD)?', a: 'Bisa. Pilih COD saat checkout dan bayar ke kurir ketika barang sampai.' },
-  { q: 'Kalau ukurannya tidak pas?', a: 'Hubungi kami lewat WhatsApp paling lambat 7 hari setelah barang diterima, sertakan nomor pesanan.' },
+  { q: 'Kalau ukurannya tidak pas?', a: 'Buka halaman pesanan yang sudah selesai, lalu pilih Ajukan retur atau tukar, paling lambat 7 hari setelah barang diterima.' },
   { q: 'Berapa lama pengiriman?', a: 'Pesanan dikemas di hari yang sama atau besoknya. Lama pengiriman tergantung kota tujuan.' },
 ];
