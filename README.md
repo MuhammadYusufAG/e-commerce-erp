@@ -12,7 +12,8 @@ Proyek Kerja Praktek Sistem Informasi: toko online fashion untuk pria dan wanita
 | Admin: dashboard, pesanan, pembayaran, stok, produk, keuangan | selesai |
 | Admin: akun admin dan pengaturan toko | selesai, pengaturan butuh `011-site-settings.sql` |
 | Admin: pengiriman dan ongkir | selesai |
-| Admin: kategori (halaman sendiri), pelanggan | belum |
+| Admin: pelanggan (untuk cs) | selesai |
+| Admin: kategori (halaman sendiri) | belum |
 | Retur dan penukaran | selesai, butuh `012-returns.sql` |
 | Promo, blog, testimoni, CRM, analitik pengunjung | belum |
 
@@ -206,8 +207,8 @@ Urutan status: `diproses` → `dikirim` → `selesai`. Pesanan `menunggu_pembaya
 | GET | `/admin/users` | daftar akun admin | – | super admin |
 | POST | `/admin/users` | tambah admin | `name`, `email`, `password`, `role`, `phone` (opsional) | super admin |
 | PATCH | `/admin/users/:id` | ubah peran atau status | `role`, `isActive` | super admin |
-| GET | `/admin/customers` | daftar pelanggan (belum ada halamannya) | – | super admin, cs |
-| GET | `/admin/customers/:id/orders` | pesanan seorang pelanggan | – | super admin, cs |
+| GET | `/admin/customers` | daftar pelanggan dan jumlah pesanannya | – | cs |
+| GET | `/admin/customers/:id/orders` | pesanan seorang pelanggan | – | cs |
 | GET | `/settings` | data toko | – | – |
 | PUT | `/admin/settings` | ubah data toko | `address`, `mapQuery`, `hours`, `phone` | super admin |
 
@@ -292,6 +293,7 @@ Super admin hanya mengurus akun dan data toko. Pekerjaan harian dipegang admin l
 | Selesaikan pengembalian dana | – | – | ya | – |
 | Verifikasi pembayaran, catatan keuangan | – | – | ya | – |
 | Lihat angka pendapatan di dashboard | ya | – | ya | – |
+| Lihat daftar pelanggan | – | – | – | ya |
 | Lihat pesanan dan retur | – | ya | retur saja | ya |
 
 ### Panel admin
@@ -299,6 +301,7 @@ Super admin hanya mengurus akun dan data toko. Pekerjaan harian dipegang admin l
 | Alamat | Halaman | Peran |
 |---|---|---|
 | `/admin` | dashboard | semua peran admin |
+| `/admin/pelanggan` | pelanggan dan riwayat pesanannya | cs |
 | `/admin/pesanan` | pesanan | admin gudang; cs hanya melihat |
 | `/admin/retur` | retur dan tukar | gudang, keuangan; cs hanya melihat |
 | `/admin/pembayaran` | verifikasi pembayaran | admin keuangan |
