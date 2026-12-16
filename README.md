@@ -11,7 +11,8 @@ Proyek Kerja Praktek Sistem Informasi: toko online fashion untuk pria dan wanita
 | Toko: Tentang, FAQ, Kontak, Syarat, Privasi | selesai, teks masih draf |
 | Admin: dashboard, pesanan, pembayaran, stok, produk, keuangan | selesai |
 | Admin: akun admin dan pengaturan toko | selesai, pengaturan butuh `011-site-settings.sql` |
-| Admin: kategori (halaman sendiri), pengiriman dan ongkir, pelanggan | belum |
+| Admin: pengiriman dan ongkir | selesai |
+| Admin: kategori (halaman sendiri), pelanggan | belum |
 | Retur dan penukaran, promo, blog, testimoni, CRM, analitik pengunjung | belum |
 
 Rencana lengkap, ERD, dan daftar fitur ada di [PLAN.md](PLAN.md). Bagian struktur folder dan alamat endpoint di sana masih usulan awal; yang berlaku adalah kode dan README ini.
@@ -210,6 +211,15 @@ Urutan status: `diproses` → `dikirim` → `selesai`. Pesanan `menunggu_pembaya
 
 `role`: `super_admin`, `admin_gudang`, `admin_keuangan`, `cs`. Akun pelanggan hanya dibuat lewat `POST /users`.
 
+### Tarif pengiriman (admin gudang)
+
+| Method | Alamat | Fungsi | Body | Token |
+|---|---|---|---|---|
+| GET | `/admin/shipping-methods` | semua tarif, termasuk yang nonaktif | – | admin gudang |
+| POST | `/admin/shipping-methods` | tambah tarif | `name`, `area`, `cost` | admin gudang |
+| PATCH | `/admin/shipping-methods/:id` | ubah atau nonaktifkan | `name`, `area`, `cost`, `isActive` | admin gudang |
+| DELETE | `/admin/shipping-methods/:id` | hapus tarif yang belum dipakai pesanan | – | admin gudang |
+
 ### Umum
 
 Token dikirim lewat header `Authorization: Bearer <accessToken>`. Access token berlaku 15 menit, refresh token 7 hari.
@@ -265,6 +275,7 @@ Buka `http://localhost:5173`. Saat pengembangan, permintaan ke `/api/...` diteru
 | `/admin/pesanan` | pesanan | super admin, admin gudang |
 | `/admin/pembayaran` | verifikasi pembayaran | super admin, admin keuangan |
 | `/admin/keuangan` | laporan keuangan | super admin, admin keuangan |
+| `/admin/pengiriman` | tarif pengiriman | super admin, admin gudang |
 | `/admin/stok` | stok | super admin, admin gudang |
 | `/admin/produk` | tambah, ubah, dan hapus produk | super admin, admin gudang |
 | `/admin/pengguna` | akun admin | super admin |
