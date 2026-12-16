@@ -495,6 +495,52 @@ Untuk pria dan wanita: kaos, sweter, hoodie, baju wanita, kaos kaki, sepatu (mas
 
 **QRIS dinamis** (`lib/qris.js`): admin unggah gambar QRIS statis DANA Bisnis (dibaca `jsQR`); server cek CRC, ubah tag `01` jadi `12`, sisipkan nominal (tag `54`), hitung ulang CRC16 (tag `63`); frontend menampilkan dengan `qrcode`. Pelunasan **tidak terdeteksi otomatis** dan ini bukan integrasi resmi DANA. Uji scan nominal kecil sebelum demo.
 
+## 6a. OCR bukti bayar (rencana, belum dibuat)
+
+**Tujuan:** saat pembeli banyak, admin keuangan langsung melihat bukti mana yang cocok dan mana yang perlu diteliti. **OCR hanya memberi tahu. Keputusan Lunas atau Tolak tetap di admin**, setelah melihat mutasi DANA.
+
+**Alat:** `tesseract.js` (gratis), dijalankan di browser admin. Foto bukti tidak dikirim ke layanan luar dan server tidak bertambah berat.
+
+**Tanda di tiap kartu pembayaran**
+
+| Tanda | Artinya |
+|---|---|
+| Cocok (hijau) | nominal sama dengan tagihan, ada kata "diterima", "berhasil", atau "sukses", dan nomor atau nama toko cocok |
+| Perlu diteliti (kuning) | salah satu tidak cocok; sebutkan yang mana |
+| Tidak terbaca (abu-abu) | foto buram atau teksnya tidak dikenali |
+| Sedang dibaca | masih antre |
+
+Tanda selalu berupa teks dan warna, tidak warna saja. "Cocok" bukan berarti lunas: tangkapan layar yang diedit tetap terbaca cocok.
+
+**Yang terbaca dari contoh bukti pertama**
+
+| Isi bukti | Dipakai untuk |
+|---|---|
+| "Pembayaran Diterima" (bukan "berhasil") | status |
+| Nominal, muncul tiga kali | dibandingkan dengan tagihan |
+| Nama penerima dan kota | sama persis dengan tag `59` dan `60` pada `QRIS_STATIC` |
+| Nomor acquirer di bawah "Dana" | 18 digit pertamanya ada di dalam `QRIS_STATIC`; digit terakhir tidak ikut. Penanda paling kuat bahwa uang masuk ke QRIS toko |
+| No. Transaksi (terlipat dua baris) | mendeteksi bukti yang dipakai ulang; diawali tanggal `YYYYMMDD` |
+
+Contoh kedua (OVO) menulis "Pembayaran Berhasil", tanpa nomor acquirer, dan "Kode Transaksi" berbentuk huruf dan angka; OCR bisa salah satu huruf di kode itu, jadi pendeteksi bukti ganda tetap dibantu sidik file. Nomor pesanan tidak tampil di bukti ini. Buang spasi, strip, dan ganti baris sebelum mencocokkan nomor. Aplikasi pembayar lain perlu contoh sendiri.
+
+**Alur admin**
+1. Halaman Pembayaran dibuka, semua foto diambil dulu (tautan foto hanya berlaku 5 menit).
+2. Foto dibaca satu per satu secara otomatis, tanpa menekan tombol.
+3. Ringkasan di atas: jumlah cocok, perlu diteliti, dan tidak terbaca.
+4. Saringan per tanda. Urutan awal tetap yang paling lama menunggu.
+5. Admin menekan **Lunas** atau **Tolak** satu per satu. Tidak ada "lunaskan semua".
+
+**Tahap pengerjaan**
+1. **Contoh bukti.** Kumpulkan 5 sampai 10 tangkapan layar bayar QRIS dari DANA dan bank lain, tutupi data pribadinya. Simpan di luar Git.
+2. **Fungsi pencocok** `frontend/src/utils/read-proof.js`: masukan teks hasil OCR, total, dan nama toko; keluaran tanda dan alasannya. Fungsi murni, diuji dengan `node:test` memakai teks dari contoh.
+3. **Halaman admin** `pages/admin/Payments.jsx`: pasang `tesseract.js` (dimuat hanya di halaman ini), antrean baca, tanda, ringkasan, saringan. Nama toko diambil dari tag `59` pada `QRIS_STATIC`, dikirim oleh `GET /payments`.
+4. **Alasan penolakan.** `017-payment-review.sql` menambah `payments.reject_reason`. `PATCH /payments/:id` mewajibkan alasan untuk `ditolak` (Zod, 3 sampai 200 karakter). Pembeli melihat alasannya; alasan dikosongkan saat bukti baru diunggah.
+5. **Bukti dipakai ulang.** SQL yang sama menambah `payments.proof_hash` (SHA-256, dihitung server saat unggah) dan `payments.transaction_ref` (No. Transaksi, dikirim saat admin menekan Lunas). Kalau salah satunya sama dengan pesanan lain, kartu diberi peringatan berisi nomor pesanannya. No. Transaksi tetap mengenali bukti yang dipotong atau disimpan ulang.
+6. **Uji** dengan contoh bukti: nominal benar, nominal salah, foto buram, foto bukan bukti bayar, dan foto yang sama dipakai dua kali.
+
+**Nanti, kalau perlu:** cek tanggal transaksi tidak lebih lama dari waktu pesanan (format tanggal tiap aplikasi berbeda, jadi menunggu contoh bukti). Peringatan untuk pembeli saat memilih foto **sudah dibuat**: hanya mengecek nominal dan apakah fotonya terbaca, tidak pernah bilang "cocok", dan tombol kirim tetap aktif.
+
 ## 7. Halaman
 **Toko:** Beranda, Tentang Kami (visi, misi), Kontak (form, alamat, telepon, email, peta), FAQ, Syarat & Ketentuan, Kebijakan Privasi, Testimoni, Blog, Promo, Katalog + detail produk, Wishlist, Keranjang, Checkout, Pembayaran, Pengiriman/COD, Akun (profil, password, notifikasi), Riwayat Pesanan, Lacak Pesanan, Login/Daftar.
 

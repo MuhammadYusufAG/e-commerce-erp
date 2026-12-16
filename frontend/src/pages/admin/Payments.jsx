@@ -1,11 +1,56 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../auth/auth-context.js';
 import { formatRupiah } from '../../utils/format.js';
+import { readProof } from '../../utils/read-proof.js';
+import useProofScan, { proofKey } from '../../components/use-proof-scan.js';
+
+// selalu ada teks, tidak hanya warna
+const MARKS = {
+  'cocok': ['Cocok', 'bg-green-100 text-green-800'],
+  'teliti': ['Perlu diteliti', 'bg-amber-100 text-amber-900'],
+  'tidak-terbaca': ['Tidak terbaca', 'bg-neutral-200 text-neutral-700'],
+  'membaca': ['Sedang dibaca...', 'bg-neutral-100 text-neutral-500'],
+};
+
+// Gabungan hasil baca foto dan pemeriksaan bukti yang dipakai ulang
+const checkPayment = (payment, texts, { merchant, usedRefs, pending }) => {
+  const text = texts[proofKey(payment)];
+  const reused = (payment.sameProof ?? []).map((orderNumber) => `Foto yang sama dipakai di ${orderNumber}`);
+  let result = { status: 'membaca', problems: [], transactionRef: null };
+
+  if (text === null) result = { status: 'tidak-terbaca', problems: ['Pemeriksaan otomatis gagal'], transactionRef: null };
+  if (typeof text === 'string') result = readProof(text, { total: payment.amount, merchant });
+
+  if (result.transactionRef) {
+    const paid = usedRefs.find((entry) => entry.ref === result.transactionRef);
+    if (paid) reused.push(`No. Transaksi sudah dipakai di ${paid.orderNumber}`);
+    // bukti dengan nomor yang sama yang sama-sama masih antre
+    pending
+      .filter((other) => other.id !== payment.id
+        && readProof(texts[proofKey(other)] ?? '', { total: other.amount, merchant }).transactionRef === result.transactionRef)
+      .forEach((other) => reused.push(`No. Transaksi sama dengan ${other.order.order_number}`));
+  }
+
+  if (reused.length === 0) return result;
+  return { ...result, status: 'teliti', problems: [...result.problems, ...reused] };
+};
 
 // Kartu satu bukti bayar dengan tombol Lunas / Tolak.
 // Setiap tombol minta konfirmasi dulu, karena keputusan ini tidak bisa dibatalkan.
-function PaymentCard({ payment, onDecide, isBusy }) {
+function PaymentCard({ payment, check, onDecide, isBusy }) {
   const [confirming, setConfirming] = useState(null); // 'lunas' | 'ditolak' | null
+  const [reason, setReason] = useState('');
+  const [mark, markColor] = MARKS[check.status];
+
+  const submit = (event) => {
+    event.preventDefault();
+    if (confirming === 'ditolak') {
+      onDecide(payment.id, { status: 'ditolak', reason });
+      return;
+    }
+    const { transactionRef } = check;
+    onDecide(payment.id, { status: 'lunas', ...(transactionRef && { transactionRef }) });
+  };
 
   return (
     <li className="grid gap-4 rounded-3xl bg-white p-5 sm:grid-cols-[180px_1fr]">
@@ -25,6 +70,14 @@ function PaymentCard({ payment, onDecide, isBusy }) {
       <div className="flex flex-col">
         <p className="font-semibold">{payment.order.order_number}</p>
         <p className="text-sm text-[#6B6B6B]">{payment.order.user?.name} · {payment.order.user?.email}</p>
+        <div className="mt-3">
+          <span className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${markColor}`}>{mark}</span>
+          {check.problems.length > 0 && (
+            <ul className="mt-1 list-disc pl-5 text-xs text-[#6B6B6B]">
+              {check.problems.map((problem) => <li key={problem}>{problem}</li>)}
+            </ul>
+          )}
+        </div>
         <p className="mt-3 text-sm">Harus dibayar</p>
         <p className="text-2xl font-semibold text-accent">{formatRupiah(payment.amount)}</p>
         <p className="mt-1 text-xs text-[#6B6B6B]">Cocokkan nominal dan nama penerima di foto dengan mutasi DANA sebelum menyetujui.</p>
@@ -32,14 +85,19 @@ function PaymentCard({ payment, onDecide, isBusy }) {
         <div className="mt-auto pt-4">
           {confirming
             ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-sm font-medium">
+              <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
+                <p className="w-full text-sm font-medium">
                   {confirming === 'lunas' ? 'Tandai pembayaran ini lunas?' : 'Tolak bukti bayar ini?'}
                 </p>
+                {confirming === 'ditolak' && (
+                  <label className="w-full text-sm">
+                    Alasan penolakan, dibaca pembeli
+                    <input required minLength={3} maxLength={200} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Contoh: nominal kurang" className="mt-1 block w-full rounded-full border border-[#EDEDED] px-4 py-2" />
+                  </label>
+                )}
                 <button
-                  type="button"
+                  type="submit"
                   disabled={isBusy}
-                  onClick={() => onDecide(payment.id, confirming)}
                   className={`rounded-full px-4 py-2 text-sm font-medium text-white disabled:opacity-50 ${confirming === 'lunas' ? 'bg-accent' : 'bg-red-600'}`}
                 >
                   {isBusy ? 'Menyimpan...' : 'Ya'}
@@ -47,7 +105,7 @@ function PaymentCard({ payment, onDecide, isBusy }) {
                 <button type="button" disabled={isBusy} onClick={() => setConfirming(null)} className="rounded-full px-4 py-2 text-sm hover:bg-[#F3F3F3]">
                   Batal
                 </button>
-              </div>
+              </form>
             )
             : (
               <div className="flex gap-2">
@@ -71,9 +129,15 @@ export default function Payments() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const [extra, setExtra] = useState({ usedRefs: [], merchant: null });
+  const [filter, setFilter] = useState('');
+  const texts = useProofScan(payments);
 
   const load = useCallback(() => authApi('/payments')
-    .then((data) => setPayments(data.payments))
+    .then((data) => {
+      setExtra({ usedRefs: data.usedRefs, merchant: data.merchant });
+      setPayments(data.payments);
+    })
     .catch((err) => setError(err.message)), [authApi]);
 
   const reload = () => {
@@ -86,7 +150,14 @@ export default function Payments() {
     load();
   }, [load]);
 
-  const decide = async (id, status) => {
+  const checked = (payments ?? []).map((payment) => ({
+    payment,
+    check: checkPayment(payment, texts, { ...extra, pending: payments }),
+  }));
+  const shown = checked.filter(({ check }) => !filter || check.status === filter);
+  const count = (status) => checked.filter(({ check }) => check.status === status).length;
+
+  const decide = async (id, body) => {
     setBusyId(id);
     setError('');
     setNotice('');
@@ -94,9 +165,9 @@ export default function Payments() {
       await authApi(`/payments/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify(body),
       });
-      setNotice(status === 'lunas'
+      setNotice(body.status === 'lunas'
         ? 'Pembayaran lunas. Pesanan pindah ke Diproses.'
         : 'Bukti ditolak. Pelanggan bisa mengunggah bukti baru.');
       await load();
@@ -134,11 +205,23 @@ export default function Payments() {
       )}
 
       {payments?.length > 0 && (
-        <ul className="mt-6 space-y-4">
-          {payments.map((payment) => (
-            <PaymentCard key={payment.id} payment={payment} onDecide={decide} isBusy={busyId === payment.id} />
-          ))}
-        </ul>
+        <>
+          <p className="mt-4 text-xs text-[#6B6B6B]">Tanda di bawah hanya petunjuk dari pembacaan foto. Foto yang diedit tetap bisa terbaca cocok, jadi periksa mutasi DANA sebelum menekan Lunas.</p>
+          <div role="group" aria-label="Saring hasil pemeriksaan" className="mt-3 flex flex-wrap gap-2">
+            {[['', 'Semua', checked.length], ...['cocok', 'teliti', 'tidak-terbaca'].map((key) => [key, MARKS[key][0], count(key)])].map(([value, label, total]) => (
+              <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)} className="rounded-full bg-white px-4 py-2 text-sm aria-pressed:bg-accent aria-pressed:text-white">
+                {label} ({total})
+              </button>
+            ))}
+          </div>
+          {count('membaca') > 0 && <p role="status" className="mt-2 text-xs text-[#6B6B6B]">Membaca {count('membaca')} foto lagi...</p>}
+          {shown.length === 0 && <p className="mt-10 text-center text-sm text-[#6B6B6B]">Tidak ada yang cocok dengan saringan ini.</p>}
+          <ul className="mt-4 space-y-4">
+            {shown.map(({ payment, check }) => (
+              <PaymentCard key={payment.id} payment={payment} check={check} onDecide={decide} isBusy={busyId === payment.id} />
+            ))}
+          </ul>
+        </>
       )}
     </div>
   );

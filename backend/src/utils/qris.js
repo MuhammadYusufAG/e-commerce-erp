@@ -24,6 +24,21 @@ const parse = (text) => {
 
 const join = ([id, value]) => id + String(value.length).padStart(2, '0') + value;
 
+// nama dan nomor merchant, untuk dicocokkan dengan bukti bayar
+export const getMerchant = (staticQris) => {
+  const tags = parse(staticQris?.trim() ?? '');
+  // tag 26 sampai 45 berisi data akun; subtag 01 adalah nomor merchant (diawali 9360)
+  const number = tags
+    .filter(([id]) => Number(id) >= 26 && Number(id) <= 45)
+    .map(([, value]) => parse(value).find(([id]) => id === '01')?.[1])
+    .find((value) => /^9360\d{14}/.test(value ?? ''));
+
+  return {
+    name: tags.find(([id]) => id === '59')?.[1] ?? null,
+    number: number?.slice(0, 18) ?? null,
+  };
+};
+
 export const makeDynamicQris = (staticQris, amount) => {
   const source = staticQris?.trim();
   if (!source || crc16(source.slice(0, -4)) !== source.slice(-4)) {

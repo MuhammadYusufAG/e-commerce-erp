@@ -7,6 +7,8 @@ import RequiredMark from '../../components/RequiredMark.jsx';
 import ReturnSection from '../../components/ReturnSection.jsx';
 import ReviewSection from '../../components/ReviewSection.jsx';
 import { statusOf } from '../../utils/order-status.js';
+import { readImage } from '../../utils/ocr.js';
+import { buyerWarning } from '../../utils/read-proof.js';
 
 const PROOF_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const MAX_PROOF_SIZE = 2 * 1024 * 1024; // sama dengan batas di server
@@ -17,6 +19,7 @@ function QrisPayment({ order, onUploaded }) {
   const [qr, setQr] = useState({ orderId: null, src: '', error: '' });
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState('');
+  const [photoCheck, setPhotoCheck] = useState({ file: null, warning: '' });
   const [error, setError] = useState('');
   const [isUploading, setIsUploading] = useState(false);
 
@@ -55,6 +58,11 @@ function QrisPayment({ order, onUploaded }) {
     }
     setFile(chosen);
     setPreview(URL.createObjectURL(chosen));
+    // hanya mengingatkan; kalau OCR gagal, pembeli tetap bisa mengirim
+    readImage(chosen)
+      .then((text) => buyerWarning(text, order.total))
+      .catch(() => '')
+      .then((warning) => setPhotoCheck({ file: chosen, warning }));
   };
 
   const handleUpload = async (event) => {
@@ -80,7 +88,7 @@ function QrisPayment({ order, onUploaded }) {
       <h2 id="judul-qris" className="font-semibold">Bayar dengan QRIS</h2>
       {order.payment?.status === 'ditolak' && (
         <p role="alert" className="mt-2 rounded-2xl bg-red-50 p-3 text-sm text-red-700">
-          Bukti bayar sebelumnya ditolak. Pastikan nominal sesuai, lalu unggah bukti yang baru.
+          Bukti bayar sebelumnya ditolak{order.payment.reject_reason ? `: ${order.payment.reject_reason}` : ''}. Pastikan nominal sesuai, lalu unggah bukti yang baru.
         </p>
       )}
 
@@ -113,6 +121,10 @@ function QrisPayment({ order, onUploaded }) {
         </label>
 
         {preview && <img src={preview} alt="Pratinjau bukti bayar" className="mt-3 max-h-64 rounded-2xl border border-[#EDEDED] object-contain" />}
+        {file && photoCheck.file !== file && <p role="status" className="mt-3 text-sm text-[#6B6B6B]">Memeriksa foto...</p>}
+        {file && photoCheck.file === file && photoCheck.warning && (
+          <p role="alert" className="mt-3 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">{photoCheck.warning}</p>
+        )}
         {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
 
         <button type="submit" disabled={!file || isUploading} className="mt-4 w-full rounded-full bg-accent py-3 text-sm font-medium text-white disabled:opacity-50">
