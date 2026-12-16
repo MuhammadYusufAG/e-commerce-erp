@@ -7,12 +7,14 @@ import authorize from '../../../middlewares/authorize.js';
 import uploadImage from '../../../middlewares/upload.js';
 
 const router = Router();
-const adminOnly = [authenticateToken, authorize('super_admin', 'admin_gudang')];
+// semua admin boleh melihat; yang boleh memutuskan diperiksa lagi di controller
+const canView = [authenticateToken, authorize('super_admin', 'admin_gudang', 'admin_keuangan', 'cs')];
+const canDecide = [authenticateToken, authorize('super_admin', 'admin_gudang', 'admin_keuangan')];
 
 router.get('/orders/:id/returns', authenticateToken, getOrderReturns);
 // uploadImage harus sebelum validate, karena dialah yang membaca isi FormData
 router.post('/orders/:id/returns', authenticateToken, uploadImage, validate(createReturnSchema), createReturn);
-router.get('/admin/returns', adminOnly, getAllReturns);
-router.patch('/admin/returns/:id', adminOnly, validate(updateReturnSchema), updateReturnStatus);
+router.get('/admin/returns', canView, getAllReturns);
+router.patch('/admin/returns/:id', canDecide, validate(updateReturnSchema), updateReturnStatus);
 
 export default router;

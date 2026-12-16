@@ -133,7 +133,7 @@ Bagian ini adalah kontrak API yang berlaku. Di frontend saat pengembangan, semua
 | POST | `/products/:id/variants` | tambah varian | `sku`, `size`, `color`, `stock`, `minStock` (opsional) | admin |
 | POST | `/products/:id/images` | unggah foto | form-data: `image`, `color`, `view` | admin |
 | DELETE | `/products/:id/images/:imageId` | hapus foto | – | admin |
-| DELETE | `/products/:id` | hapus produk yang belum pernah dipesan | – | admin |
+| DELETE | `/products/:id` | hapus produk yang belum pernah dipesan | – | super admin |
 | GET | `/admin/products` | semua produk, termasuk yang disembunyikan | – | admin |
 
 `gender`: `pria`, `wanita`, `unisex`. `view`: `depan`, `serong`, `belakang`. Foto PNG, JPG, atau WebP, maksimal 2 MB.
@@ -174,7 +174,7 @@ Pembayaran tidak terdeteksi otomatis, admin memeriksa mutasi lalu mengonfirmasi.
 
 | Method | Alamat | Fungsi | Body | Token |
 |---|---|---|---|---|
-| GET | `/admin/orders` | semua pesanan | – | admin |
+| GET | `/admin/orders` | semua pesanan | – | admin, cs |
 | PATCH | `/admin/orders/:id/status` | ubah status | `status`, `trackingNumber` (opsional) | admin |
 
 Urutan status: `diproses` → `dikirim` → `selesai`. Pesanan `menunggu_pembayaran` atau `diproses` yang belum dibayar bisa `dibatalkan`, dan stoknya kembali. Pesanan COD menjadi lunas saat `selesai`.
@@ -220,7 +220,7 @@ Urutan status: `diproses` → `dikirim` → `selesai`. Pesanan `menunggu_pembaya
 | GET | `/admin/shipping-methods` | semua tarif, termasuk yang nonaktif | – | admin gudang |
 | POST | `/admin/shipping-methods` | tambah tarif | `name`, `area`, `cost` | admin gudang |
 | PATCH | `/admin/shipping-methods/:id` | ubah atau nonaktifkan | `name`, `area`, `cost`, `isActive` | admin gudang |
-| DELETE | `/admin/shipping-methods/:id` | hapus tarif yang belum dipakai pesanan | – | admin gudang |
+| DELETE | `/admin/shipping-methods/:id` | hapus tarif yang belum dipakai pesanan | – | super admin |
 
 ### Retur dan penukaran
 
@@ -228,8 +228,8 @@ Urutan status: `diproses` → `dikirim` → `selesai`. Pesanan `menunggu_pembaya
 |---|---|---|---|---|
 | GET | `/orders/:id/returns` | batas waktu, barang yang bisa diajukan, dan riwayat pengajuan | – | ya |
 | POST | `/orders/:id/returns` | ajukan retur atau tukar | form-data: `orderItemId`, `type` (`retur` atau `tukar`), `exchangeVariantId` (untuk tukar), `qty`, `reason`, `image` (opsional) | ya |
-| GET | `/admin/returns` | semua pengajuan | – | admin gudang |
-| PATCH | `/admin/returns/:id` | putuskan pengajuan | `status` (`disetujui`, `ditolak`, `selesai`), `restock`, `note` (wajib saat ditolak) | admin gudang |
+| GET | `/admin/returns` | semua pengajuan | – | semua peran admin |
+| PATCH | `/admin/returns/:id` | putuskan pengajuan | `status` (`disetujui`, `ditolak`, `selesai`), `restock`, `note` (wajib saat ditolak) | admin gudang; refund selesai oleh admin keuangan |
 
 Pengajuan dibuka 7 hari sejak pesanan `selesai`. Urutan status: `diajukan` → `disetujui` → `selesai`, dan bisa `ditolak` sebelum selesai. Stok dan keuangan baru berubah saat `selesai`: retur tercatat sebagai pengeluaran `refund` (harga barang, tanpa ongkir), tukar mengurangi stok pengganti. Transfer dana dilakukan admin di luar aplikasi.
 
@@ -280,13 +280,27 @@ Buka `http://localhost:5173`. Saat pengembangan, permintaan ke `/api/...` diteru
 | `/pesanan`, `/pesanan/:id` | riwayat pesanan, pembayaran QRIS |
 | `/tentang`, `/faq`, `/kontak`, `/syarat`, `/privasi` | halaman info toko |
 
+### Hak akses
+
+Setiap admin hanya bisa mengerjakan bagiannya. Semua aturan diperiksa di server, tombol di halaman hanya mengikuti. Super admin bisa semuanya.
+
+| Tindakan | Gudang | Keuangan | CS |
+|---|---|---|---|
+| Ubah status pesanan, kelola stok, produk, tarif ongkir | ya | – | – |
+| Setujui atau tolak retur, selesaikan penukaran | ya | – | – |
+| Selesaikan pengembalian dana | – | ya | – |
+| Verifikasi pembayaran, catatan keuangan | – | ya | – |
+| Lihat angka pendapatan di dashboard | – | ya | – |
+| Lihat pesanan dan retur | ya | retur saja | ya |
+| Hapus permanen produk dan tarif, kelola admin, pengaturan toko | – | – | – |
+
 ### Panel admin
 
 | Alamat | Halaman | Peran |
 |---|---|---|
 | `/admin` | dashboard | semua peran admin |
-| `/admin/pesanan` | pesanan | super admin, admin gudang |
-| `/admin/retur` | retur dan tukar | super admin, admin gudang |
+| `/admin/pesanan` | pesanan | super admin, admin gudang; cs hanya melihat |
+| `/admin/retur` | retur dan tukar | semua peran admin; cs hanya melihat |
 | `/admin/pembayaran` | verifikasi pembayaran | super admin, admin keuangan |
 | `/admin/keuangan` | laporan keuangan | super admin, admin keuangan |
 | `/admin/pengiriman` | tarif pengiriman | super admin, admin gudang |

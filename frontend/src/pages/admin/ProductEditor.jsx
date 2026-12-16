@@ -27,11 +27,13 @@ const makeSku = (productId, color, size) => [
 
 // Hapus produk dengan konfirmasi: ketik nama produk dulu supaya tidak terhapus tanpa sengaja
 function DeleteProduct({ product, onDeleted }) {
-  const { authApi } = useAuth();
+  const { user, authApi } = useAuth();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState('');
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState('');
+
+  if (user.role !== 'super_admin') return null;
 
   const remove = async () => {
     setIsBusy(true);

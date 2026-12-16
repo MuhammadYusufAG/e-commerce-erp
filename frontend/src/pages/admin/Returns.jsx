@@ -11,13 +11,20 @@ const TABS = [
 ];
 
 // Satu pengajuan. Setiap keputusan dikonfirmasi dulu, karena stok dan keuangan ikut berubah.
-function ReturnCard({ entry, onDecide, isBusy }) {
+function ReturnCard({ entry, onDecide, isBusy, role }) {
   const [action, setAction] = useState(null); // 'disetujui' | 'ditolak' | 'selesai' | null
   const [note, setNote] = useState('');
   const [restock, setRestock] = useState(true);
   const { order } = entry.item;
   const [label, color] = RETURN_STATUS[entry.status];
   const refund = entry.item.price * entry.qty;
+  // sama dengan aturan di server: barang diurus gudang, uang keluar diurus keuangan
+  const isGoodsAdmin = role === 'super_admin' || role === 'admin_gudang';
+  const completer = entry.type === 'retur' ? 'admin_keuangan' : 'admin_gudang';
+  const canAdvance = entry.status === 'diajukan'
+    ? isGoodsAdmin
+    : entry.status === 'disetujui' && (role === 'super_admin' || role === completer);
+  const canReject = isGoodsAdmin && (entry.status === 'diajukan' || entry.status === 'disetujui');
 
   const submit = (event) => {
     event.preventDefault();
@@ -51,14 +58,22 @@ function ReturnCard({ entry, onDecide, isBusy }) {
         </a>
       )}
 
-      {!action && (entry.status === 'diajukan' || entry.status === 'disetujui') && (
+      {entry.status === 'disetujui' && !canAdvance && (
+        <p className="mt-3 text-[#6B6B6B]">Menunggu {completer === 'admin_keuangan' ? 'admin keuangan mengembalikan dana' : 'admin gudang menyelesaikan penukaran'}.</p>
+      )}
+
+      {!action && (canAdvance || canReject) && (
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" onClick={() => setAction(entry.status === 'diajukan' ? 'disetujui' : 'selesai')} className="rounded-full bg-accent px-5 py-2 font-medium text-white">
-            {entry.status === 'diajukan' ? 'Setujui' : 'Barang sudah diterima'}
-          </button>
-          <button type="button" onClick={() => setAction('ditolak')} className="rounded-full border border-red-200 px-5 py-2 font-medium text-red-700 hover:bg-red-50">
-            Tolak
-          </button>
+          {canAdvance && (
+            <button type="button" onClick={() => setAction(entry.status === 'diajukan' ? 'disetujui' : 'selesai')} className="rounded-full bg-accent px-5 py-2 font-medium text-white">
+              {entry.status === 'diajukan' ? 'Setujui' : 'Barang sudah diterima'}
+            </button>
+          )}
+          {canReject && (
+            <button type="button" onClick={() => setAction('ditolak')} className="rounded-full border border-red-200 px-5 py-2 font-medium text-red-700 hover:bg-red-50">
+              Tolak
+            </button>
+          )}
         </div>
       )}
 
@@ -106,7 +121,7 @@ function ReturnCard({ entry, onDecide, isBusy }) {
 }
 
 export default function Returns() {
-  const { authApi } = useAuth();
+  const { user, authApi } = useAuth();
   const [returns, setReturns] = useState(null);
   const [tab, setTab] = useState('diajukan');
   const [error, setError] = useState('');
@@ -169,7 +184,7 @@ export default function Returns() {
       <ul className="mt-6 space-y-4">
         {shown.map((entry) => (
           // key memuat status supaya form konfirmasi tertutup setelah status berubah
-          <ReturnCard key={`${entry.id}-${entry.status}`} entry={entry} onDecide={decide} isBusy={busyId === entry.id} />
+          <ReturnCard key={`${entry.id}-${entry.status}`} entry={entry} onDecide={decide} isBusy={busyId === entry.id} role={user.role} />
         ))}
       </ul>
     </div>

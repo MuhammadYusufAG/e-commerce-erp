@@ -15,7 +15,8 @@ router.get('/orders/:id/qris', authenticateToken, getOrderQris);
 
 const adminOnly = [authenticateToken, authorize('super_admin', 'admin_gudang')];
 
-router.get('/admin/orders', adminOnly, getAllOrders);
+// cs hanya boleh melihat, untuk membantu pelanggan
+router.get('/admin/orders', authenticateToken, authorize('super_admin', 'admin_gudang', 'cs'), getAllOrders);
 router.patch('/admin/orders/:id/status', adminOnly, validate(updateOrderStatusSchema), updateOrderStatus);
 
 export default router;

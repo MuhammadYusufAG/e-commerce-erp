@@ -245,51 +245,53 @@ export default function Dashboard() {
 
       {data && (
         <div className="grid gap-4 lg:grid-cols-3">
-          {/* Pendapatan */}
-          <section className={`${card} lg:col-span-2`}>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="text-sm font-medium text-[#6B6B6B]">Pendapatan</h2>
-                <p className="text-3xl font-semibold">{formatRupiah(data.revenue.total)}</p>
-                <Delta now={data.revenue.total} before={data.revenue.previous} label="30 hari sebelumnya" />
+          {/* Pendapatan, hanya dikirim server untuk super admin dan keuangan */}
+          {data.revenue && (
+            <section className={`${card} lg:col-span-2`}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-medium text-[#6B6B6B]">Pendapatan</h2>
+                  <p className="text-3xl font-semibold">{formatRupiah(data.revenue.total)}</p>
+                  <Delta now={data.revenue.total} before={data.revenue.previous} label="30 hari sebelumnya" />
+                </div>
+                <div className="flex gap-4 text-xs text-[#6B6B6B]">
+                  <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded" style={{ background: ACCENT }} />30 hari terakhir</span>
+                  <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded" style={{ background: PREVIOUS }} />Periode sebelumnya</span>
+                </div>
               </div>
-              <div className="flex gap-4 text-xs text-[#6B6B6B]">
-                <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded" style={{ background: ACCENT }} />30 hari terakhir</span>
-                <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 rounded" style={{ background: PREVIOUS }} />Periode sebelumnya</span>
-              </div>
-            </div>
 
-            <div className="mt-4 grid gap-5 md:grid-cols-[1fr_200px]">
-              <RevenueChart daily={data.revenue.daily} />
-              <div>
-                <h3 className="text-sm font-medium">Per kategori</h3>
-                {data.categories.length === 0
-                  ? <p className="mt-2 text-xs text-[#6B6B6B]">Belum ada penjualan yang dibayar.</p>
-                  : (
-                    <ul className="mt-2 space-y-3">
-                      {data.categories.map((category) => {
-                        const total = data.categories.reduce((sum, item) => sum + item.amount, 0);
-                        const share = category.amount / total;
-                        return (
-                          <li key={category.name}>
-                            <div className="flex justify-between gap-2 text-sm">
-                              <span>{category.name}</span>
-                              <span className="font-medium">{formatRupiah(category.amount)}</span>
-                            </div>
-                            <div className="mt-1 flex items-center gap-2">
-                              <div className="h-1.5 flex-1 rounded-full bg-[#E6E7F2]">
-                                <div className="h-full rounded-full bg-accent" style={{ width: `${share * 100}%` }} />
+              <div className="mt-4 grid gap-5 md:grid-cols-[1fr_200px]">
+                <RevenueChart daily={data.revenue.daily} />
+                <div>
+                  <h3 className="text-sm font-medium">Per kategori</h3>
+                  {data.categories.length === 0
+                    ? <p className="mt-2 text-xs text-[#6B6B6B]">Belum ada penjualan yang dibayar.</p>
+                    : (
+                      <ul className="mt-2 space-y-3">
+                        {data.categories.map((category) => {
+                          const total = data.categories.reduce((sum, item) => sum + item.amount, 0);
+                          const share = category.amount / total;
+                          return (
+                            <li key={category.name}>
+                              <div className="flex justify-between gap-2 text-sm">
+                                <span>{category.name}</span>
+                                <span className="font-medium">{formatRupiah(category.amount)}</span>
                               </div>
-                              <span className="w-10 text-right text-xs text-[#6B6B6B]">{Math.round(share * 100)}%</span>
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
+                              <div className="mt-1 flex items-center gap-2">
+                                <div className="h-1.5 flex-1 rounded-full bg-[#E6E7F2]">
+                                  <div className="h-full rounded-full bg-accent" style={{ width: `${share * 100}%` }} />
+                                </div>
+                                <span className="w-10 text-right text-xs text-[#6B6B6B]">{Math.round(share * 100)}%</span>
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          )}
 
           {/* Kolom kanan: tugas dan persentase */}
           <div className="grid gap-4">
@@ -305,7 +307,9 @@ export default function Dashboard() {
                     <TodoItem to="/admin/stok" label="Stok menipis" value={data.todo.lowStock} note={`${data.todo.outOfStock} varian habis`} />
                   </>
                 )}
-                {can('cs') && <p className="text-sm text-white/80">Tidak ada tugas untuk peranmu saat ini.</p>}
+                {can('cs') && (
+                  <p className="text-sm text-white/80">Bantu pelanggan lewat menu <Link to="/admin/pesanan" className="underline">Pesanan</Link> dan <Link to="/admin/retur" className="underline">Retur</Link>.</p>
+                )}
               </div>
             </section>
 
@@ -350,7 +354,7 @@ export default function Dashboard() {
                       <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent">{index + 1}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium">{product.name}</span>
-                        <span className="block text-xs text-[#6B6B6B]">{formatRupiah(product.amount)}</span>
+                        {product.amount !== undefined && <span className="block text-xs text-[#6B6B6B]">{formatRupiah(product.amount)}</span>}
                       </span>
                       <span className="text-sm font-semibold">{product.qty} pcs</span>
                     </li>
@@ -360,34 +364,36 @@ export default function Dashboard() {
           </section>
 
           {/* Metode pembayaran */}
-          <section className={card}>
-            <h2 className="text-sm font-medium text-[#6B6B6B]">Metode pembayaran</h2>
-            {(() => {
-              const total = data.paymentMix.reduce((sum, item) => sum + item.count, 0);
-              if (total === 0) return <p className="mt-4 text-sm text-[#6B6B6B]">Belum ada pesanan.</p>;
-              return (
-                <>
-                  <div className="mt-4 flex h-3 gap-0.5 overflow-hidden rounded-full">
-                    {data.paymentMix.map((item, index) => item.count > 0 && (
-                      <div key={item.method} style={{ width: `${(item.count / total) * 100}%`, background: index === 0 ? ACCENT : ACCENT_LIGHT }} />
-                    ))}
-                  </div>
-                  <ul className="mt-4 space-y-3">
-                    {data.paymentMix.map((item, index) => (
-                      <li key={item.method} className="flex items-center justify-between gap-2 text-sm">
-                        <span className="flex items-center gap-2">
-                          <span className="size-2.5 rounded-full" style={{ background: index === 0 ? ACCENT : ACCENT_LIGHT }} />
-                          {item.method === 'qris' ? 'QRIS' : 'COD'}
-                          <span className="text-[#6B6B6B]">{item.count} pesanan</span>
-                        </span>
-                        <span className="font-medium">{formatRupiah(item.amount)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              );
-            })()}
-          </section>
+          {data.paymentMix && (
+            <section className={card}>
+              <h2 className="text-sm font-medium text-[#6B6B6B]">Metode pembayaran</h2>
+              {(() => {
+                const total = data.paymentMix.reduce((sum, item) => sum + item.count, 0);
+                if (total === 0) return <p className="mt-4 text-sm text-[#6B6B6B]">Belum ada pesanan.</p>;
+                return (
+                  <>
+                    <div className="mt-4 flex h-3 gap-0.5 overflow-hidden rounded-full">
+                      {data.paymentMix.map((item, index) => item.count > 0 && (
+                        <div key={item.method} style={{ width: `${(item.count / total) * 100}%`, background: index === 0 ? ACCENT : ACCENT_LIGHT }} />
+                      ))}
+                    </div>
+                    <ul className="mt-4 space-y-3">
+                      {data.paymentMix.map((item, index) => (
+                        <li key={item.method} className="flex items-center justify-between gap-2 text-sm">
+                          <span className="flex items-center gap-2">
+                            <span className="size-2.5 rounded-full" style={{ background: index === 0 ? ACCENT : ACCENT_LIGHT }} />
+                            {item.method === 'qris' ? 'QRIS' : 'COD'}
+                            <span className="text-[#6B6B6B]">{item.count} pesanan</span>
+                          </span>
+                          <span className="font-medium">{formatRupiah(item.amount)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                );
+              })()}
+            </section>
+          )}
         </div>
       )}
     </div>

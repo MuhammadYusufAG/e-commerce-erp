@@ -106,6 +106,13 @@ class ReturnRepository {
     }));
   }
 
+  async getType(id) {
+    const { data, error } = await supabase
+      .from('returns').select('type').eq('id', id).maybeSingle();
+    checkError(error);
+    return data?.type ?? false;
+  }
+
   async updateStatus(id, adminId, { status, restock, note }) {
     const { error } = await supabase.rpc('update_return_status', {
       p_return_id: id,
