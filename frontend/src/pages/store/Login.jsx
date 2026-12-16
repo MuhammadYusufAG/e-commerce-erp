@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../../auth/auth-context.js';
 import RequiredMark from '../../components/RequiredMark.jsx';
 import { FormSkeleton } from '../../components/Skeleton.jsx';
@@ -13,6 +13,8 @@ export default function Login() {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  // pesan dari halaman lain, contohnya setelah ganti password
+  const notice = useLocation().state?.notice;
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -43,6 +45,7 @@ export default function Login() {
           {user.role !== 'pelanggan' && (
             <Link to="/admin" className="rounded-full bg-accent px-5 py-2 text-white">Buka halaman admin</Link>
           )}
+          <Link to="/akun" className="rounded-full border border-[#EDEDED] bg-white px-5 py-2">Akun saya</Link>
           <button
             type="button"
             onClick={logout}
@@ -59,6 +62,8 @@ export default function Login() {
     <form onSubmit={handleSubmit} className="mx-auto max-w-sm rounded-3xl bg-white p-6">
       <h1 className="text-2xl font-semibold">Masuk</h1>
       <p className="mt-1 text-xs text-neutral-500">Kolom bertanda <span className="text-red-600">*</span> wajib diisi</p>
+
+      {notice && <p role="status" className="mt-3 rounded-2xl bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
 
       <label className="mt-4 block text-sm font-medium">
         Email<RequiredMark />

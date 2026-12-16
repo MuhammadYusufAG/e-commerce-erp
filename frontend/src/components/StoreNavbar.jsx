@@ -8,11 +8,11 @@ const LINKS = [
   { to: '/keranjang', label: 'Keranjang' },
 ];
 
-// Sudah login: Pesanan dan Akun. Belum login: Masuk. Halaman /masuk menampilkan akun kalau sudah login.
+// Sudah login: Pesanan dan Akun. Belum login: Masuk.
 // Akun admin mendapat link tambahan ke halaman admin.
 const userLinks = (user) => {
   if (!user) return [{ to: '/masuk', label: 'Masuk' }];
-  const links = [{ to: '/pesanan', label: 'Pesanan' }, { to: '/masuk', label: 'Akun' }];
+  const links = [{ to: '/pesanan', label: 'Pesanan' }, { to: '/akun', label: 'Akun' }];
   return user.role === 'pelanggan' ? links : [...links, { to: '/admin', label: 'Admin' }];
 };
 

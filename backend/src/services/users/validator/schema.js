@@ -27,7 +27,8 @@ export const registerSchema = z.strictObject({
 
 export const updateProfileSchema = z.strictObject({
   name: name.optional(),
-  phone: phone.optional(),
+  // teks kosong berarti nomor telepon dihapus
+  phone: z.union([z.literal('').transform(() => null), phone], 'Nomor telepon harus 10 sampai 15 angka').optional(),
 }).refine((data) => Object.keys(data).length > 0, 'Tidak ada data yang diubah');
 
 export const updatePasswordSchema = z.strictObject({

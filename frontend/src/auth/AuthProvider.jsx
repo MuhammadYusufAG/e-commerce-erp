@@ -86,8 +86,14 @@ export default function AuthProvider({ children }) {
     }
   }, []);
 
+  // simpan profil, lalu pakai data terbaru dari server
+  const updateProfile = async (changes) => {
+    const data = await authApi('/users', jsonRequest('PATCH', changes));
+    setUser(data.user);
+  };
+
   return (
-    <AuthContext value={{ user, isLoading, login, register, logout, authApi }}>
+    <AuthContext value={{ user, isLoading, login, register, logout, authApi, updateProfile }}>
       {children}
     </AuthContext>
   );

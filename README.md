@@ -112,7 +112,7 @@ Bagian ini adalah kontrak API yang berlaku. Di frontend saat pengembangan, semua
 |---|---|---|---|---|
 | POST | `/users` | daftar | `name`, `email`, `password`, `phone` (opsional) | – |
 | GET | `/users` | profil sendiri | – | ya |
-| PATCH | `/users` | ubah profil | `name`, `phone` | ya |
+| PATCH | `/users` | ubah profil | `name`, `phone` (kosong berarti dihapus) | ya |
 | PATCH | `/users/password` | ganti password | `oldPassword`, `newPassword` | ya |
 | POST | `/authentications` | login | `email`, `password` | – |
 | PUT | `/authentications` | perbarui access token | `refreshToken` | – |
@@ -278,6 +278,7 @@ Buka `http://localhost:5173`. Saat pengembangan, permintaan ke `/api/...` diteru
 | `/` | beranda: rel baju, kategori, terlaris, cara belanja, testimoni, FAQ, peta |
 | `/katalog`, `/produk/:slug` | daftar dan detail produk |
 | `/masuk`, `/daftar` | login dan daftar |
+| `/akun` | ubah profil dan ganti password, untuk semua akun |
 | `/keranjang`, `/checkout` | keranjang dan checkout |
 | `/pesanan`, `/pesanan/:id` | riwayat pesanan, pembayaran QRIS |
 | `/tentang`, `/faq`, `/kontak`, `/syarat`, `/privasi` | halaman info toko |
