@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../auth/auth-context.js';
+import InteractionLog from '../../components/InteractionLog.jsx';
 import { formatRupiah } from '../../utils/format.js';
 import { statusOf } from '../../utils/order-status.js';
 import { whatsappUrl } from '../../utils/store-info.js';
@@ -73,11 +74,16 @@ function CustomerCard({ customer }) {
             </a>
           )}
           <button type="button" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)} className="rounded-full bg-accent px-4 py-2 font-medium text-white">
-            {isOpen ? 'Tutup' : 'Lihat pesanan'}
+            {isOpen ? 'Tutup' : 'Lihat detail'}
           </button>
         </div>
       </div>
-      {isOpen && <CustomerOrders customerId={customer.id} />}
+      {isOpen && (
+        <>
+          <CustomerOrders customerId={customer.id} />
+          <InteractionLog listPath={`/admin/customers/${customer.id}/interactions`} target={{ userId: customer.id }} />
+        </>
+      )}
     </li>
   );
 }

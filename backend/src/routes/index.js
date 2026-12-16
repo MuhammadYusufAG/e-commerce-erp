@@ -17,6 +17,7 @@ import returns from '../services/returns/routes/index.js';
 import testimonials from '../services/testimonials/routes/index.js';
 import promos from '../services/promos/routes/index.js';
 import analytics from '../services/analytics/routes/index.js';
+import crm from '../services/crm/routes/index.js';
 
 const router = Router();
 
@@ -38,5 +39,6 @@ router.use('/', returns);
 router.use('/', testimonials);
 router.use('/', promos);
 router.use('/', analytics);
+router.use('/', crm);
 
 export default router;
