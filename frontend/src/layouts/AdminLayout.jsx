@@ -1,5 +1,6 @@
 import { Link, Navigate, NavLink, Outlet } from 'react-router';
 import { useAuth } from '../auth/auth-context.js';
+import { AdminSkeleton } from '../components/Skeleton.jsx';
 
 // roles = peran yang boleh membuka menu itu, sama dengan pembatasan di backend
 const LINKS = [
@@ -16,7 +17,7 @@ const linkClass = ({ isActive }) => `block rounded-xl px-4 py-2 text-sm font-med
 export default function AdminLayout() {
   const { user, isLoading, logout } = useAuth();
 
-  if (isLoading) return <p className="p-6">Memuat...</p>;
+  if (isLoading) return <AdminSkeleton />;
   if (!user) return <Navigate to="/masuk" replace />;
   if (user.role === 'pelanggan') return <Navigate to="/" replace />;
 

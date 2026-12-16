@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../../auth/auth-context.js';
 import RequiredMark from '../../components/RequiredMark.jsx';
+import { FormSkeleton } from '../../components/Skeleton.jsx';
 
 const inputClass = 'mt-1 w-full rounded-xl border border-neutral-200 bg-white px-4 py-2';
 
@@ -31,7 +32,7 @@ export default function Login() {
     setIsSubmitting(false);
   };
 
-  if (isLoading) return <p>Memuat...</p>;
+  if (isLoading) return <FormSkeleton />;
 
   if (user) {
     return (
