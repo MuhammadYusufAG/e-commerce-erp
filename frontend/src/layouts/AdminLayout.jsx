@@ -8,6 +8,7 @@ const LINKS = [
   { to: '/admin/pesanan', label: 'Pesanan', roles: ['super_admin', 'admin_gudang'] },
   { to: '/admin/pembayaran', label: 'Pembayaran', roles: ['super_admin', 'admin_keuangan'] },
   { to: '/admin/keuangan', label: 'Keuangan', roles: ['super_admin', 'admin_keuangan'] },
+  { to: '/admin/pengiriman', label: 'Pengiriman', roles: ['super_admin', 'admin_gudang'] },
   { to: '/admin/stok', label: 'Stok', roles: ['super_admin', 'admin_gudang'] },
   { to: '/admin/produk', label: 'Produk', roles: ['super_admin', 'admin_gudang'] },
   { to: '/admin/pengguna', label: 'Admin', roles: ['super_admin'] },
