@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { useAuth } from '../../auth/auth-context.js';
 import { formatRupiah } from '../../utils/format.js';
+import Price from '../../components/Price.jsx';
 
 // Foto depan sesuai warna varian, kalau tidak ada pakai foto pertama
 const photoOf = (variant) => variant.product.images.find(
@@ -124,7 +125,9 @@ export default function Cart() {
                     {variant.product.name}
                   </Link>
                   <p className="text-sm text-[#6B6B6B]">{variant.color} · {variant.size}</p>
-                  <p className="mt-1 text-sm text-[#6B6B6B]">{formatRupiah(variant.product.price)}</p>
+                  <div className="mt-1 text-sm">
+                    <Price price={variant.product.price} finalPrice={variant.product.final_price} className="text-[#6B6B6B]" />
+                  </div>
 
                   <div className="mt-2 flex items-center gap-3">
                     <div className="flex items-center rounded-full border border-[#EDEDED]">
@@ -158,7 +161,7 @@ export default function Cart() {
                     </button>
                   </div>
                 </div>
-                <p className="font-semibold">{formatRupiah(qty * variant.product.price)}</p>
+                <p className="font-semibold">{formatRupiah(qty * variant.product.final_price)}</p>
               </li>
             );
           })}

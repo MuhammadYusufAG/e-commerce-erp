@@ -295,7 +295,7 @@ export default function Checkout() {
                   {variant.product.name}
                   <span className="block text-xs text-[#6B6B6B]">{variant.color} · {variant.size} · {qty}×</span>
                 </span>
-                <span className="shrink-0">{formatRupiah(qty * variant.product.price)}</span>
+                <span className="shrink-0">{formatRupiah(qty * variant.product.final_price)}</span>
               </li>
             ))}
           </ul>

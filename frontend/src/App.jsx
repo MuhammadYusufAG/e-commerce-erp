@@ -26,6 +26,7 @@ import AdminShipping from './pages/admin/Shipping.jsx';
 import AdminReturns from './pages/admin/Returns.jsx';
 import AdminCustomers from './pages/admin/Customers.jsx';
 import AdminCategories from './pages/admin/Categories.jsx';
+import AdminPromos from './pages/admin/Promos.jsx';
 import AdminTestimonials from './pages/admin/Testimonials.jsx';
 import AdminDashboard from './pages/admin/Dashboard.jsx';
 import AdminProducts from './pages/admin/Products.jsx';
@@ -67,6 +68,7 @@ export default function App() {
             <Route path="retur" element={<AdminReturns />} />
             <Route path="pelanggan" element={<AdminCustomers />} />
             <Route path="kategori" element={<AdminCategories />} />
+            <Route path="promo" element={<AdminPromos />} />
             <Route path="testimoni" element={<AdminTestimonials />} />
             <Route path="pengguna" element={<AdminUsers />} />
           </Route>

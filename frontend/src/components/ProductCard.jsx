@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { formatRupiah } from '../utils/format.js';
+import Price from './Price.jsx';
 
 export default function ProductCard({ product }) {
   const image = product.images.find((item) => item.view === 'depan') ?? product.images[0];
@@ -13,7 +13,7 @@ export default function ProductCard({ product }) {
           : <span className="text-sm text-neutral-500">Belum ada foto</span>}
       </div>
       <h2 className="mt-3 text-sm font-medium">{product.name}</h2>
-      <p className="font-semibold text-accent">{formatRupiah(product.price)}</p>
+      <Price price={product.price} finalPrice={product.final_price} />
       {stock === 0 && <p className="text-xs text-neutral-500">Stok habis</p>}
     </Link>
   );

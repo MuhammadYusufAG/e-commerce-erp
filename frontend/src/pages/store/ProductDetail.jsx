@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api } from '../../api/client.js';
-import { formatRupiah } from '../../utils/format.js';
+import Price from '../../components/Price.jsx';
 import { useAuth } from '../../auth/auth-context.js';
 import { ProductSkeleton } from '../../components/Skeleton.jsx';
 
@@ -148,7 +148,9 @@ export default function ProductDetail() {
         <div>
           <p className="text-xs tracking-widest text-[#6B6B6B] uppercase">{product.category?.name}</p>
           <h1 className="mt-1 text-3xl font-semibold">{product.name}</h1>
-          <p className="mt-2 text-2xl font-semibold text-accent">{formatRupiah(product.price)}</p>
+          <div className="mt-2">
+            <Price price={product.price} finalPrice={product.final_price} className="text-2xl font-semibold text-accent" />
+          </div>
 
           <p className="mt-6 mb-2 text-xs text-[#6B6B6B]">Warna: {color}</p>
           <div role="group" aria-label="Pilih warna" className="flex flex-wrap gap-2">

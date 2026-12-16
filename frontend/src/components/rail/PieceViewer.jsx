@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import ColorTags from './ColorTags.jsx';
 import { api } from '../../api/client.js';
 import { useAuth } from '../../auth/auth-context.js';
-import { formatRupiah } from '../../utils/format.js';
+import Price from '../Price.jsx';
 
 const VIEWS = [
   ['depan', 'Depan'],
@@ -229,7 +229,9 @@ export default function PieceViewer({ piece, position, total, openedId, transiti
           >
             <p className="text-xs text-[#6B6B6B]">{position} / {total}</p>
             <h2 className="mt-1 text-2xl font-semibold">{piece.name}</h2>
-            <p className="mt-1 text-[#6B6B6B]">{formatRupiah(piece.price)}</p>
+            <div className="mt-1">
+              <Price price={piece.normalPrice ?? piece.price} finalPrice={piece.price} className="text-[#6B6B6B]" />
+            </div>
 
             <div role="group" aria-label="Pilih tampak" className="mt-5 flex gap-5 border-b border-[#EDEDED] text-sm">
               {VIEWS.map(([key, label]) => (

@@ -6,7 +6,8 @@ import {
 import RailItem from './RailItem.jsx';
 import useDragScroll from './useDragScroll.js';
 import PieceViewer from './PieceViewer.jsx';
-import { RAIL_ENTRIES as PIECES } from './pieces.js';
+import { RAIL_ENTRIES } from './pieces.js';
+import useLivePrices from './useLivePrices.js';
 import { formatRupiah } from '../../utils/format.js';
 
 // Ukuran tali: tinggi ujung tali dan seberapa dalam tali melengkung ke bawah
@@ -14,6 +15,7 @@ const ROPE_TOP = 14;
 const MIN_SLOT = 120;
 
 export default function ClothingRail() {
+  const PIECES = useLivePrices(RAIL_ENTRIES);
   const wrapperRef = useRef(null);
   const triggerRef = useRef(null);
   const [wrapperWidth, setWrapperWidth] = useState(0);
@@ -93,7 +95,7 @@ export default function ClothingRail() {
 
   const handleSelect = (piece, trigger) => {
     triggerRef.current = trigger;
-    setIndex(PIECES.indexOf(piece));
+    setIndex(PIECES.findIndex((item) => item.id === piece.id));
     setOpenedId(piece.id);
   };
 
@@ -118,7 +120,7 @@ export default function ClothingRail() {
       const image = new Image();
       image.src = color.images.depan;
     });
-  }, [openedId, index, total]);
+  }, [openedId, index, total, PIECES]);
 
   return (
     <section

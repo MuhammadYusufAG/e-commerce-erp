@@ -3,7 +3,7 @@ import slugify from '../../../utils/slugify.js';
 import InvariantError from '../../../exceptions/invariant-error.js';
 import { randomUUID } from 'node:crypto';
 
-const COLUMNS = `id, name, slug, description, price, gender, show_on_rail, is_active,
+const COLUMNS = `id, name, slug, description, price, discount_percent, final_price, gender, show_on_rail, is_active,
   category:categories(id, name),
   variants:product_variants(id, sku, size, color, stock),
   images:product_images(id, color, view, url)`;

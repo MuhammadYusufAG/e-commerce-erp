@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../../api/client.js';
 import { PIECES } from '../rail/pieces.js';
-import { formatRupiah } from '../../utils/format.js';
+import useLivePrices from '../rail/useLivePrices.js';
+import Price from '../Price.jsx';
 import FaqList from '../FaqList.jsx';
 import {
   useStore, mapEmbedUrl, mapLinkUrl,
@@ -44,14 +45,42 @@ function SectionHeader({ eyebrow, title, link }) {
   );
 }
 
+// Banner memakai promo berjalan dengan diskon terbesar
+function PromoBanner({ promo }) {
+  const target = promo.product?.name ?? (promo.category ? `kategori ${promo.category.name}` : 'semua produk');
+  const until = new Date(promo.ends_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', timeZone: 'Asia/Jakarta' });
+
+  return (
+    <section className="relative overflow-hidden rounded-3xl bg-accent px-6 py-10 text-white sm:px-12 sm:py-14">
+      <div aria-hidden="true" className="absolute -top-16 -right-10 size-64 rounded-full bg-white/10" />
+      <div aria-hidden="true" className="absolute -bottom-24 right-40 size-56 rounded-full bg-white/5" />
+      <div className="relative grid items-center gap-6 md:grid-cols-[1fr_auto]">
+        <div>
+          <p className="text-xs tracking-[0.25em] text-white/70 uppercase">Promo</p>
+          <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">{promo.title}</h2>
+          <p className="mt-2 max-w-md text-sm text-white/80">Diskon {promo.discount_percent}% untuk {target}, sampai {until}.</p>
+        </div>
+        <Link to={promo.product ? `/produk/${promo.product.slug}` : '/katalog'} className="justify-self-start rounded-full bg-white px-6 py-3 text-sm font-semibold text-accent transition-transform hover:scale-105 md:justify-self-end">
+          Belanja sekarang
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 export default function HomeSections() {
   const store = useStore();
+  const pieces = useLivePrices(PIECES);
+  const [promo, setPromo] = useState(null);
   const [testimonials, setTestimonials] = useState([]);
 
   useEffect(() => {
     // bagian ini disembunyikan kalau belum ada testimoni atau gagal dimuat
     api('/testimonials')
       .then((data) => setTestimonials(data.testimonials))
+      .catch(() => {});
+    api('/promos')
+      .then((data) => setPromo(data.promos[0] ?? null))
       .catch(() => {});
   }, []);
 
@@ -104,7 +133,7 @@ export default function HomeSections() {
       <section>
         <SectionHeader eyebrow="Terlaris" title="Paling banyak dibeli" link="Lihat katalog" />
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {BEST_SELLERS.map(byId).map((piece, index) => (
+          {BEST_SELLERS.map((id) => pieces.find((item) => item.id === id)).map((piece, index) => (
             <Link key={piece.id} to="/katalog" className="group block rounded-3xl bg-white p-3 transition-shadow hover:shadow-lg">
               <div className="relative overflow-hidden rounded-2xl bg-[#F2F1EC]">
                 {index === 0 && (
@@ -123,7 +152,7 @@ export default function HomeSections() {
               <h3 className="mt-3 text-sm font-medium">{piece.name}</h3>
               {/* flex-wrap: di HP yang sempit, bulatan warna turun ke bawah harga, tidak keluar dari kartu */}
               <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                <p className="font-semibold text-accent">{formatRupiah(piece.price)}</p>
+                <Price price={piece.normalPrice ?? piece.price} finalPrice={piece.price} />
                 <div role="img" className="flex shrink-0 -space-x-1" aria-label={`${piece.colors.length} warna`}>
                   {piece.colors.slice(0, 4).map((color) => (
                     <span key={color.key} className="size-3.5 rounded-full border border-white ring-1 ring-[#EDEDED]" style={{ background: color.hex }} />
@@ -135,21 +164,7 @@ export default function HomeSections() {
         </div>
       </section>
 
-      {/* Banner promo */}
-      <section className="relative overflow-hidden rounded-3xl bg-accent px-6 py-10 text-white sm:px-12 sm:py-14">
-        <div aria-hidden="true" className="absolute -top-16 -right-10 size-64 rounded-full bg-white/10" />
-        <div aria-hidden="true" className="absolute -bottom-24 right-40 size-56 rounded-full bg-white/5" />
-        <div className="relative grid items-center gap-6 md:grid-cols-[1fr_auto]">
-          <div>
-            <p className="text-xs tracking-[0.25em] text-white/70 uppercase">Promo minggu ini</p>
-            <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">Diskon 20% semua kaos polos</h2>
-            <p className="mt-2 max-w-md text-sm text-white/80">Pilih dari 6 warna. Berlaku sampai stok promo habis.</p>
-          </div>
-          <Link to="/katalog" className="justify-self-start rounded-full bg-white px-6 py-3 text-sm font-semibold text-accent transition-transform hover:scale-105 md:justify-self-end">
-            Belanja sekarang
-          </Link>
-        </div>
-      </section>
+      {promo && <PromoBanner promo={promo} />}
 
       {/* Cara belanja */}
       <section>

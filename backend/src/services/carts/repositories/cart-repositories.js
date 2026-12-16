@@ -4,7 +4,7 @@ import NotFoundError from '../../../exceptions/not-found-error.js';
 
 const COLUMNS = `id, qty,
   variant:product_variants(id, sku, size, color, stock,
-    product:products(id, name, slug, price, is_active,
+    product:products(id, name, slug, price, discount_percent, final_price, is_active,
       images:product_images(color, view, url)))`;
 
 const checkError = (error) => {

@@ -7,8 +7,8 @@ const cartRepository = new CartRepository();
 export const getCart = async (req, res) => {
   const items = await cartRepository.getItems(req.user.id);
 
-  // subtotal dihitung server dari harga terbaru
-  const subtotal = items.reduce((sum, item) => sum + item.qty * item.variant.product.price, 0);
+  // subtotal dihitung server dari harga terbaru setelah diskon
+  const subtotal = items.reduce((sum, item) => sum + item.qty * item.variant.product.final_price, 0);
 
   return response(res, 200, 'Isi keranjang', { items, subtotal });
 };
