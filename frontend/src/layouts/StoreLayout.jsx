@@ -2,9 +2,12 @@ import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import StoreNavbar from '../components/StoreNavbar.jsx';
 import StoreFooter from '../components/StoreFooter.jsx';
+import { useAuth } from '../auth/auth-context.js';
+import usePageViews from '../utils/use-page-views.js';
 
 export default function StoreLayout() {
   const { pathname } = useLocation();
+  usePageViews(pathname, useAuth());
 
   // pindah halaman selalu mulai dari atas, misalnya saat mengeklik link di footer
   useEffect(() => {

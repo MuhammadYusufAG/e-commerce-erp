@@ -25,7 +25,8 @@ Versi online dan komputer pengembang memakai database yang sama. Akun, produk, d
 | Retur dan penukaran | selesai, butuh `012-returns.sql` |
 | Testimoni pembeli | selesai, butuh `013-testimonials.sql` |
 | Promo diskon | selesai, butuh `014-promos.sql` |
-| Blog, CRM, analitik pengunjung | belum |
+| Analitik pengunjung | selesai, butuh `015-page-views.sql` |
+| Blog, CRM | belum |
 
 Rencana lengkap, ERD, dan daftar fitur ada di [PLAN.md](PLAN.md). Bagian struktur folder dan alamat endpoint di sana masih usulan awal; yang berlaku adalah kode dan README ini.
 
@@ -67,6 +68,7 @@ Jalankan file di [backend/database](backend/database) pada **SQL Editor** Supaba
 | `012-returns.sql` | retur dan tukar, bucket privat `return-photos` |
 | `013-testimonials.sql` | testimoni pembeli |
 | `014-promos.sql` | promo, harga setelah diskon, `create_order` baru |
+| `015-page-views.sql` | catatan kunjungan dan ringkasannya |
 
 Di **Storage**, buat juga dua bucket:
 
@@ -280,6 +282,15 @@ Ulasan hanya bisa ditulis setelah ada pesanan `selesai`, satu per akun. Ulasan b
 | DELETE | `/admin/promos/:id` | hapus promo | – | admin gudang |
 
 Harga setelah diskon dihitung database (`final_price`), dipakai di katalog, keranjang, dan saat pesanan dibuat. Diskon tidak dijumlahkan, dipakai yang terbesar. Pesanan yang sudah dibuat menyimpan harganya sendiri dan tidak berubah saat promo berakhir.
+
+### Analitik pengunjung
+
+| Method | Alamat | Fungsi | Body | Token |
+|---|---|---|---|---|
+| POST | `/page-views` | catat halaman toko yang dibuka | `visitorId` (uuid acak), `path` | – |
+| GET | `/admin/analytics/visitors` | pengunjung 30 hari terakhir | – | semua peran admin |
+
+Yang disimpan hanya id acak per browser dan alamat halaman. Kunjungan akun admin dan halaman admin tidak dihitung. Angka pengunjung adalah perkiraan: satu orang dengan dua browser terhitung dua.
 
 ### Umum
 

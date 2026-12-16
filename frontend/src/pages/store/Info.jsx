@@ -147,6 +147,7 @@ export function Privacy() {
         <List items={[
           'Akun: nama, email, nomor telepon, dan password (disimpan dalam bentuk acak, tidak bisa dibaca).',
           'Belanja: alamat pengiriman, isi keranjang, dan riwayat pesanan.',
+          'Kunjungan: halaman toko yang dibuka, dicatat dengan nomor acak per browser tanpa nama atau email.',
           'Pembayaran QRIS: foto bukti bayar yang kamu unggah, hanya bisa dilihat admin.',
         ]}
         />

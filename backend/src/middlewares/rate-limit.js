@@ -20,3 +20,6 @@ export const loginLimiter = limiter(5, 'Terlalu banyak percobaan login, coba lag
 export const registerLimiter = limiter(10, 'Terlalu banyak pendaftaran, coba lagi nanti', {
   skipFailedRequests: true,
 });
+
+// pencatatan kunjungan terbuka untuk umum, dibatasi supaya database tidak bisa dibanjiri
+export const pageViewLimiter = limiter(600, 'Terlalu banyak permintaan');
