@@ -10,6 +10,7 @@ import payments from '../services/payments/routes/index.js';
 import stock from '../services/stock/routes/index.js';
 import finance from '../services/finance/routes/index.js';
 import admin from '../services/admin/routes/index.js';
+import dashboard from '../services/dashboard/routes/index.js';
 
 const router = Router();
 
@@ -24,5 +25,6 @@ router.use('/', payments);
 router.use('/', stock);
 router.use('/', finance);
 router.use('/', admin);
+router.use('/', dashboard);
 
 export default router;
