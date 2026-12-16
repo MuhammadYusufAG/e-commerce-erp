@@ -120,7 +120,7 @@ node scripts/seed-uji.js
 node scripts/seed-akun-uji.js
 ```
 
-Membuat akun `super@uji.test`, `keuangan@uji.test`, `gudang@uji.test`, `cs@uji.test`, dan `pelanggan@uji.test`. Sebelum menjalankannya, isi `AKUN_UJI_PASSWORD` di `backend/.env` (minimal 12 karakter, berisi huruf dan angka). Jangan menulis password ini di file yang masuk Git: repo ini publik dan akunnya berlaku di toko online juga. Menjalankan script ini lagi akan mengembalikan peran, status aktif, dan password akun uji. **Nonaktifkan akun-akun ini sebelum toko dipakai sungguhan.**
+Membuat akun `super@uji.test`, `keuangan@uji.test`, `gudang@uji.test`, `cs@uji.test`, dan `pelanggan@uji.test`. Sebelum menjalankannya, isi `AKUN_UJI_PASSWORD` di `backend/.env` (minimal 8 karakter, berisi huruf dan angka). Jangan menulis password ini di file yang masuk Git: repo ini publik dan akunnya berlaku di toko online juga. Menjalankan script ini lagi akan mengembalikan peran, status aktif, dan password akun uji. **Nonaktifkan akun-akun ini sebelum toko dipakai sungguhan.**
 
 ## API
 

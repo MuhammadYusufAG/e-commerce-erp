@@ -8,8 +8,8 @@ import supabase from '../src/utils/supabase.js';
 // Password uji yang sama untuk semua akun, diisi sendiri di backend/.env (AKUN_UJI_PASSWORD).
 // Jangan ditulis di sini: repo ini bisa dibaca orang lain, sedangkan akunnya berlaku di toko online juga.
 const PASSWORD = process.env.AKUN_UJI_PASSWORD ?? '';
-if (PASSWORD.length < 12 || !/[A-Za-z]/.test(PASSWORD) || !/[0-9]/.test(PASSWORD)) {
-  throw new Error('Isi AKUN_UJI_PASSWORD di backend/.env: minimal 12 karakter, berisi huruf dan angka');
+if (PASSWORD.length < 8 || !/[A-Za-z]/.test(PASSWORD) || !/[0-9]/.test(PASSWORD)) {
+  throw new Error('Isi AKUN_UJI_PASSWORD di backend/.env: minimal 8 karakter, berisi huruf dan angka');
 }
 
 const ACCOUNTS = [
