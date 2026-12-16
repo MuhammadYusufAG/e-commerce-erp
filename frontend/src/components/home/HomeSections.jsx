@@ -3,7 +3,7 @@ import { PIECES } from '../rail/pieces.js';
 import { formatRupiah } from '../../utils/format.js';
 import FaqList from '../FaqList.jsx';
 import {
-  STORE, mapEmbedUrl, mapLinkUrl,
+  useStore, mapEmbedUrl, mapLinkUrl,
 } from '../../utils/store-info.js';
 
 // Data sementara; nanti diganti data dari database (categories, products, promos, testimonials, faqs)
@@ -49,6 +49,8 @@ function SectionHeader({ eyebrow, title, link }) {
 }
 
 export default function HomeSections() {
+  const store = useStore();
+
   return (
     <div className="mt-10 space-y-16 sm:mt-14 sm:space-y-20">
       {/* Keunggulan toko */}
@@ -189,40 +191,42 @@ export default function HomeSections() {
       </section>
 
       {/* Lokasi toko */}
-      <section>
-        <SectionHeader eyebrow="Lokasi" title="Kunjungi toko kami" />
-        <div className="grid overflow-hidden rounded-3xl bg-white md:grid-cols-[1.6fr_1fr]">
-          <iframe
-            title="Peta lokasi Toko Fashion"
-            src={mapEmbedUrl}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            className="h-72 w-full border-0 md:h-full md:min-h-96"
-          />
-          <div className="flex flex-col gap-5 p-6 sm:p-8">
-            <div>
-              <h3 className="text-sm font-semibold">Alamat</h3>
-              <p className="mt-1 text-sm text-[#6B6B6B]">{STORE.address}</p>
+      {store && (
+        <section>
+          <SectionHeader eyebrow="Lokasi" title="Kunjungi toko kami" />
+          <div className="grid overflow-hidden rounded-3xl bg-white md:grid-cols-[1.6fr_1fr]">
+            <iframe
+              title="Peta lokasi Toko Fashion"
+              src={mapEmbedUrl(store.mapQuery)}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="h-72 w-full border-0 md:h-full md:min-h-96"
+            />
+            <div className="flex flex-col gap-5 p-6 sm:p-8">
+              <div>
+                <h3 className="text-sm font-semibold">Alamat</h3>
+                <p className="mt-1 text-sm text-[#6B6B6B]">{store.address}</p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold">Jam buka</h3>
+                <p className="mt-1 text-sm text-[#6B6B6B]">{store.hours}</p>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold">Telepon / WhatsApp</h3>
+                <p className="mt-1 text-sm text-[#6B6B6B]">{store.phone}</p>
+              </div>
+              <a
+                href={mapLinkUrl(store.mapQuery)}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-auto self-start rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-105"
+              >
+                Buka di Google Maps ↗
+              </a>
             </div>
-            <div>
-              <h3 className="text-sm font-semibold">Jam buka</h3>
-              <p className="mt-1 text-sm text-[#6B6B6B]">{STORE.hours}</p>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold">Telepon / WhatsApp</h3>
-              <p className="mt-1 text-sm text-[#6B6B6B]">{STORE.phone}</p>
-            </div>
-            <a
-              href={mapLinkUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-auto self-start rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-105"
-            >
-              Buka di Google Maps ↗
-            </a>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 }

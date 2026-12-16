@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import FaqList from '../../components/FaqList.jsx';
 import RequiredMark from '../../components/RequiredMark.jsx';
 import {
-  STORE, mapEmbedUrl, mapLinkUrl, whatsappUrl,
+  useStore, mapEmbedUrl, mapLinkUrl, whatsappUrl,
 } from '../../utils/store-info.js';
 
 const input = 'mt-1 block w-full rounded-xl border border-[#EDEDED] bg-white px-3 py-2 font-normal';
@@ -67,10 +67,11 @@ export function Faq() {
 export function Contact() {
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
+  const store = useStore();
 
   const submit = (event) => {
     event.preventDefault();
-    window.open(whatsappUrl(`Halo Toko Fashion, saya ${name.trim()}.\n${message.trim()}`), '_blank', 'noopener');
+    window.open(whatsappUrl(store.phone, `Halo Toko Fashion, saya ${name.trim()}.\n${message.trim()}`), '_blank', 'noopener');
   };
 
   return (
@@ -84,15 +85,19 @@ export function Contact() {
           Pesan<RequiredMark />
           <textarea required minLength={10} maxLength={1000} rows={4} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Contoh: Apakah kaos hitam ukuran L masih ada?" className={input} />
         </label>
-        <button type="submit" className="rounded-full bg-accent px-6 py-3 text-sm font-medium text-white">Kirim lewat WhatsApp</button>
+        <button type="submit" disabled={!store} className="rounded-full bg-accent px-6 py-3 text-sm font-medium text-white">Kirim lewat WhatsApp</button>
       </form>
-      <Block title="Toko">
-        <p>{STORE.address}</p>
-        <p>Jam buka: {STORE.hours}</p>
-        <p>Telepon / WhatsApp: {STORE.phone}</p>
-        <a href={mapLinkUrl} target="_blank" rel="noreferrer" className="inline-block font-medium text-accent">Buka di Google Maps ↗</a>
-      </Block>
-      <iframe title="Peta lokasi Toko Fashion" src={mapEmbedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-72 w-full rounded-3xl border-0" />
+      {store && (
+        <>
+          <Block title="Toko">
+            <p>{store.address}</p>
+            <p>Jam buka: {store.hours}</p>
+            <p>Telepon / WhatsApp: {store.phone}</p>
+            <a href={mapLinkUrl(store.mapQuery)} target="_blank" rel="noreferrer" className="inline-block font-medium text-accent">Buka di Google Maps ↗</a>
+          </Block>
+          <iframe title="Peta lokasi Toko Fashion" src={mapEmbedUrl(store.mapQuery)} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-72 w-full rounded-3xl border-0" />
+        </>
+      )}
     </Page>
   );
 }
