@@ -5,8 +5,12 @@ import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import supabase from '../src/utils/supabase.js';
 
-// Password uji yang sama untuk semua akun; memenuhi aturan daftar (huruf + angka, minimal 8)
-const PASSWORD = 'UjiCoba123';
+// Password uji yang sama untuk semua akun, diisi sendiri di backend/.env (AKUN_UJI_PASSWORD).
+// Jangan ditulis di sini: repo ini bisa dibaca orang lain, sedangkan akunnya berlaku di toko online juga.
+const PASSWORD = process.env.AKUN_UJI_PASSWORD ?? '';
+if (PASSWORD.length < 12 || !/[A-Za-z]/.test(PASSWORD) || !/[0-9]/.test(PASSWORD)) {
+  throw new Error('Isi AKUN_UJI_PASSWORD di backend/.env: minimal 12 karakter, berisi huruf dan angka');
+}
 
 const ACCOUNTS = [
   { name: 'Uji Super Admin', email: 'super@uji.test', role: 'super_admin' },
@@ -28,5 +32,5 @@ const { data, error } = await supabase
 
 if (error) throw new Error(`akun uji: ${error.message}`);
 
-console.log(`Selesai: ${data.length} akun uji, password semua: ${PASSWORD}`);
+console.log(`Selesai: ${data.length} akun uji, password ada di backend/.env (AKUN_UJI_PASSWORD)`);
 data.forEach((account) => console.log(`- ${account.email} (${account.role})`));

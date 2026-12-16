@@ -2,12 +2,20 @@
 
 Proyek Kerja Praktek Sistem Informasi: toko online fashion untuk pria dan wanita yang terhubung ke sistem ERP (stok, pengiriman, dan keuangan).
 
+## Versi online
+
+- Toko dan panel admin: <https://e-commerce-erp-lc2p.vercel.app>
+- Server API: <https://e-commerce-erp-orpin.vercel.app>
+
+Versi online dan komputer pengembang memakai database yang sama. Akun, produk, dan pesanan uji ikut terlihat di toko online.
+
 ## Status
 
 | Bagian | Kondisi |
 |---|---|
 | Toko: beranda, katalog, detail produk | selesai |
 | Toko: daftar, login, keranjang, checkout (COD dan QRIS), riwayat pesanan | selesai |
+| Akun: ubah profil dan ganti password | selesai |
 | Toko: Tentang, FAQ, Kontak, Syarat, Privasi | selesai, teks masih draf |
 | Admin: dashboard, pesanan, pembayaran, stok, produk, keuangan | selesai |
 | Admin: akun admin dan pengaturan toko | selesai, pengaturan butuh `011-site-settings.sql` |
@@ -96,13 +104,23 @@ npm run start:dev
 
 Server berjalan di `http://localhost:3000`.
 
+### Data contoh
+
+```bash
+node scripts/seed-rail.js
+node scripts/seed-uji.js
+```
+
+- `seed-rail.js` mengisi kategori, produk, varian, dan foto yang tampil di gantungan beranda.
+- `seed-uji.js` membuat "Kaos Uji Coba" seharga Rp 1.000 dan ongkir gratis untuk mencoba checkout dan QRIS. Sembunyikan produknya dan nonaktifkan ongkirnya sebelum toko dipakai sungguhan.
+
 ### Akun uji coba (hanya untuk pengembangan)
 
 ```bash
 node scripts/seed-akun-uji.js
 ```
 
-Membuat akun `super@uji.test`, `keuangan@uji.test`, `gudang@uji.test`, `cs@uji.test`, dan `pelanggan@uji.test`. Password-nya ada di [seed-akun-uji.js](backend/scripts/seed-akun-uji.js). **Nonaktifkan akun-akun ini sebelum toko dipakai sungguhan.**
+Membuat akun `super@uji.test`, `keuangan@uji.test`, `gudang@uji.test`, `cs@uji.test`, dan `pelanggan@uji.test`. Sebelum menjalankannya, isi `AKUN_UJI_PASSWORD` di `backend/.env` (minimal 12 karakter, berisi huruf dan angka). Jangan menulis password ini di file yang masuk Git: repo ini publik dan akunnya berlaku di toko online juga. Menjalankan script ini lagi akan mengembalikan peran, status aktif, dan password akun uji. **Nonaktifkan akun-akun ini sebelum toko dipakai sungguhan.**
 
 ## API
 
@@ -349,5 +367,6 @@ frontend/src/
 - Setiap pull request dan push ke `master` diperiksa GitHub Actions: `npm run lint` dan `npm run build` untuk backend dan frontend.
 - Vercel membuat preview untuk setiap cabang dan memperbarui production saat `master` berubah.
 - Di production, `/api/...` dari frontend diteruskan ke backend Vercel lewat [frontend/vercel.json](frontend/vercel.json).
+- Isi `backend/.env` juga harus diisikan di pengaturan Environment Variables proyek backend di Vercel. `AKUN_UJI_PASSWORD` tidak perlu, hanya dipakai script di komputer.
 
 Alur kerja: buat cabang baru dari `master`, commit, push, buat pull request, tunggu pengecekan lolos, lalu merge.
