@@ -10,9 +10,12 @@ const email = z.union([
   empty,
   z.string().trim().toLowerCase().max(100, 'Email maksimal 100 karakter').pipe(z.email('Format email tidak valid')),
 ], 'Format email tidak valid').nullable().optional();
+// spasi, titik, strip, dan kurung dibuang; +62 ditulis 0, supaya nomor yang sama tersimpan sama
+const cleanPhone = (value) => value.trim().replace(/[\s.()-]/g, '').replace(/^\+?62/, '0');
 const phone = z.union([
   empty,
-  z.string().trim().regex(/^\+?[0-9]{10,15}$/, 'Nomor telepon harus 10 sampai 15 angka'),
+  z.string().transform(cleanPhone)
+    .pipe(z.string().regex(/^\+?[0-9]{10,15}$/, 'Nomor telepon harus 10 sampai 15 angka')),
 ], 'Nomor telepon harus 10 sampai 15 angka').nullable().optional();
 
 const fields = {

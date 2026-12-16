@@ -13,12 +13,16 @@ export const getLeads = async (req, res) => {
 };
 
 export const createLead = async (req, res) => {
+  await crmRepository.verifyNewContact(req.validated);
   const lead = await crmRepository.addLead(req.validated);
 
   return response(res, 201, 'Calon pelanggan ditambahkan', { lead });
 };
 
 export const updateLead = async (req, res) => {
+  if (isId(req.params.id)) {
+    await crmRepository.verifyNewContact(req.validated, req.params.id);
+  }
   const lead = isId(req.params.id) && await crmRepository.updateLead(req.params.id, req.validated);
   if (!lead) {
     throw new NotFoundError('Calon pelanggan tidak ditemukan');

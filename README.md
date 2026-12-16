@@ -306,6 +306,8 @@ Yang disimpan hanya id acak per browser dan alamat halaman. Kunjungan akun admin
 | GET | `/admin/customers/:id/interactions` | riwayat kontak pelanggan | – | cs |
 | POST | `/admin/interactions` | catat kontak | `leadId` atau `userId`, `channel`, `note` | cs |
 
+Spasi dan strip di `phone` dibuang dan `+62` disimpan sebagai `0`. Nomor atau email yang sudah dipakai calon lain ditolak (400).
+
 `status`: `baru`, `dihubungi`, `tertarik`, `jadi_pelanggan`, `tidak_tertarik`. `source`: `instagram`, `whatsapp`, `toko`, `website`, `lainnya`. `channel`: `whatsapp`, `telepon`, `email`, `langsung`, `lainnya`.
 
 ### Umum

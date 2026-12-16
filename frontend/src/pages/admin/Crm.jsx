@@ -24,8 +24,72 @@ const json = (method, body) => ({
   body: JSON.stringify(body),
 });
 
-function LeadCard({ lead, onStatus, onRemove, onNoted, isBusy }) {
+// Isian data calon, dipakai untuk menambah dan mengedit
+function LeadFields({ values, onChange }) {
+  const set = (key) => (event) => onChange({ ...values, [key]: event.target.value });
+
+  return (
+    <>
+      <label className="text-sm font-medium">
+        Nama<RequiredMark />
+        <input required minLength={3} maxLength={50} value={values.name} onChange={set('name')} className={input} />
+      </label>
+      <label className="text-sm font-medium">
+        Asal
+        <select value={values.source} onChange={set('source')} className={input}>
+          {Object.entries(SOURCES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </label>
+      <label className="text-sm font-medium">
+        Nomor telepon
+        <input type="tel" inputMode="tel" maxLength={20} required={!values.email} value={values.phone} onChange={set('phone')} placeholder="Contoh: 0812-3456-7890" className={input} />
+      </label>
+      <label className="text-sm font-medium">
+        Email
+        <input type="email" maxLength={100} required={!values.phone} value={values.email} onChange={set('email')} className={input} />
+      </label>
+      <p className="text-xs text-[#6B6B6B] sm:col-span-2">Isi nomor telepon atau email, salah satu cukup.</p>
+    </>
+  );
+}
+
+function EditLead({ lead, onSave, onClose }) {
+  const [values, setValues] = useState({
+    name: lead.name, phone: lead.phone ?? '', email: lead.email ?? '', source: lead.source,
+  });
+  const [error, setError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setIsSaving(true);
+    setError('');
+    try {
+      await onSave(values);
+      onClose();
+    } catch (err) {
+      setError(err.message);
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="mt-4 grid gap-3 border-t border-[#EDEDED] pt-4 sm:grid-cols-2">
+      <LeadFields values={values} onChange={setValues} />
+      {error && <p role="alert" className="text-red-600 sm:col-span-2">{error}</p>}
+      <div className="flex gap-2 sm:col-span-2">
+        <button type="submit" disabled={isSaving} className="rounded-full bg-accent px-5 py-2 font-medium text-white disabled:opacity-50">
+          {isSaving ? 'Menyimpan...' : 'Simpan data'}
+        </button>
+        <button type="button" disabled={isSaving} onClick={onClose} className="rounded-full px-4 py-2 hover:bg-[#F3F3F3]">Batal</button>
+      </div>
+    </form>
+  );
+}
+
+function LeadCard({ lead, onStatus, onEdit, onRemove, onNoted, isBusy }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
 
   return (
     <li className="rounded-3xl bg-white p-5 text-sm">
@@ -54,8 +118,10 @@ function LeadCard({ lead, onStatus, onRemove, onNoted, isBusy }) {
             WhatsApp
           </a>
         )}
+        <button type="button" aria-expanded={isEditing} onClick={() => setIsEditing(!isEditing)} className="rounded-full border border-[#EDEDED] px-4 py-2 font-medium hover:border-accent">Edit</button>
         <button type="button" disabled={isBusy} onClick={() => onRemove(lead)} className="rounded-full px-4 py-2 text-[#6B6B6B] hover:text-red-600 disabled:opacity-50">Hapus</button>
       </div>
+      {isEditing && <EditLead lead={lead} onSave={(values) => onEdit(lead, values)} onClose={() => setIsEditing(false)} />}
       {isOpen && <InteractionLog listPath={`/admin/leads/${lead.id}/interactions`} target={{ leadId: lead.id }} onAdded={onNoted} />}
     </li>
   );
@@ -67,8 +133,8 @@ export default function Crm() {
   const [form, setForm] = useState(EMPTY);
   const [filter, setFilter] = useState('');
   const [error, setError] = useState('');
+  const [addError, setAddError] = useState('');
   const [isBusy, setIsBusy] = useState(false);
-  const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
 
   const load = useCallback(() => authApi('/admin/leads')
     .then((data) => setLeads(data.leads))
@@ -78,16 +144,19 @@ export default function Crm() {
     load();
   }, [load]);
 
+  // request melempar error supaya form bisa menampilkannya di tempatnya; send untuk tombol di kartu
+  const request = async (path, options) => {
+    await authApi(path, options);
+    await load();
+  };
+
   const send = async (path, options) => {
     setIsBusy(true);
     setError('');
     try {
-      await authApi(path, options);
-      await load();
-      return true;
+      await request(path, options);
     } catch (err) {
       setError(err.message);
-      return false;
     } finally {
       setIsBusy(false);
     }
@@ -95,7 +164,16 @@ export default function Crm() {
 
   const add = async (event) => {
     event.preventDefault();
-    if (await send('/admin/leads', json('POST', form))) setForm(EMPTY);
+    setIsBusy(true);
+    setAddError('');
+    try {
+      await request('/admin/leads', json('POST', form));
+      setForm(EMPTY);
+    } catch (err) {
+      setAddError(err.message);
+    } finally {
+      setIsBusy(false);
+    }
   };
 
   const remove = (lead) => {
@@ -111,25 +189,8 @@ export default function Crm() {
       <p className="text-sm text-[#6B6B6B]">Calon pelanggan dan riwayat menghubungi mereka</p>
 
       <form onSubmit={add} className="mt-4 grid gap-3 rounded-3xl bg-white p-5 sm:grid-cols-2">
-        <label className="text-sm font-medium">
-          Nama<RequiredMark />
-          <input required minLength={3} maxLength={50} value={form.name} onChange={set('name')} className={input} />
-        </label>
-        <label className="text-sm font-medium">
-          Asal
-          <select value={form.source} onChange={set('source')} className={input}>
-            {Object.entries(SOURCES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-        <label className="text-sm font-medium">
-          Nomor telepon
-          <input type="tel" inputMode="numeric" maxLength={16} required={!form.email} value={form.phone} onChange={set('phone')} placeholder="Contoh: 081234567890" className={input} />
-        </label>
-        <label className="text-sm font-medium">
-          Email
-          <input type="email" maxLength={100} required={!form.phone} value={form.email} onChange={set('email')} className={input} />
-        </label>
-        <p className="text-xs text-[#6B6B6B] sm:col-span-2">Isi nomor telepon atau email, salah satu cukup.</p>
+        <LeadFields values={form} onChange={setForm} />
+        {addError && <p role="alert" className="text-sm text-red-600 sm:col-span-2">{addError}</p>}
         <button type="submit" disabled={isBusy} className="justify-self-start rounded-full bg-accent px-5 py-2 text-sm font-medium text-white disabled:opacity-50">
           Tambah calon pelanggan
         </button>
@@ -160,6 +221,7 @@ export default function Crm() {
             lead={lead}
             isBusy={isBusy}
             onStatus={(item, status) => send(`/admin/leads/${item.id}`, json('PATCH', { status }))}
+            onEdit={(item, values) => request(`/admin/leads/${item.id}`, json('PATCH', values))}
             onRemove={remove}
             onNoted={load}
           />
