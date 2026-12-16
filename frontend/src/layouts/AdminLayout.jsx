@@ -11,7 +11,7 @@ const LINKS = [
   { to: '/admin/pengguna', label: 'Pengguna', roles: ['super_admin'] },
 ];
 
-const linkClass = ({ isActive }) => `block rounded-xl px-4 py-2 text-sm font-medium ${isActive ? 'bg-accent text-white' : 'hover:bg-accent-soft'}`;
+const linkClass = ({ isActive }) => `block rounded-xl px-4 py-2 text-sm font-medium transition-colors ${isActive ? 'bg-accent text-white shadow-[0_6px_20px_rgba(27,44,193,0.3)]' : 'hover:bg-white/80'}`;
 
 export default function AdminLayout() {
   const { user, isLoading, logout } = useAuth();
@@ -21,8 +21,12 @@ export default function AdminLayout() {
   if (user.role === 'pelanggan') return <Navigate to="/" replace />;
 
   return (
-    <div className="min-h-screen bg-[#F3F3F3] md:flex">
-      <aside className="bg-white p-4 md:w-56">
+    // Latar biru lembut dengan dua cahaya buram, supaya kartu kaca di atasnya terlihat seperti referensi
+    <div className="relative min-h-screen overflow-hidden bg-[linear-gradient(135deg,#EEF0FB_0%,#F6F6FA_50%,#EAEDFB_100%)] md:flex">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-32 right-0 size-96 rounded-full bg-accent/15 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-1/3 size-80 rounded-full bg-[#7480EC]/20 blur-3xl" />
+      <aside className="relative z-10 border-white/70 bg-white/60 p-4 backdrop-blur-xl md:m-3 md:w-56 md:rounded-3xl md:border">
+
         <p className="text-lg font-bold text-accent">Admin Toko</p>
         <nav className="mt-4 flex flex-wrap gap-1 md:flex-col">
           {LINKS.filter((link) => !link.roles || link.roles.includes(user.role)).map((link) => (
@@ -35,7 +39,7 @@ export default function AdminLayout() {
           <button type="button" onClick={logout} className="text-sm font-medium text-accent">Keluar</button>
         </div>
       </aside>
-      <main className="flex-1 p-6">
+      <main className="relative z-10 min-w-0 flex-1 p-4 md:p-6">
         <Outlet />
       </main>
     </div>
