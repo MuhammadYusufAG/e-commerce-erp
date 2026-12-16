@@ -6,27 +6,21 @@ Proyek Kerja Praktek Sistem Informasi: toko online fashion untuk pria dan wanita
 
 | Bagian | Kondisi |
 |---|---|
-| Backend: daftar, login, profil (JWT) | selesai |
-| Backend: kategori, produk, varian | selesai |
-| Backend: unggah foto produk | sudah dibuat, belum diuji |
-| Backend: keranjang, alamat | selesai |
-| Backend: pesanan (COD) | selesai |
-| Backend: pengelolaan pesanan oleh admin | selesai |
-| Backend: pembayaran QRIS | sudah dibuat, belum diuji |
-| Backend: stok masuk/keluar dan stok menipis | selesai |
-| Backend: laporan keuangan | selesai |
-| Backend: retur, CRM, analitik, konten | belum |
-| Frontend: beranda (rel baju, bagian beranda, peta, footer) | selesai, data masih contoh |
-| Frontend: katalog dan login | selesai |
-| Frontend: detail produk, keranjang, checkout, halaman admin | belum |
+| Toko: beranda, katalog, detail produk | selesai |
+| Toko: daftar, login, keranjang, checkout (COD dan QRIS), riwayat pesanan | selesai |
+| Toko: Tentang, FAQ, Kontak, Syarat, Privasi | selesai, teks masih draf |
+| Admin: dashboard, pesanan, pembayaran, stok, produk, keuangan | selesai |
+| Admin: akun admin dan pengaturan toko | selesai, pengaturan butuh `011-site-settings.sql` |
+| Admin: kategori (halaman sendiri), pengiriman dan ongkir, pelanggan | belum |
+| Retur dan penukaran, promo, blog, testimoni, CRM, analitik pengunjung | belum |
 
 Rencana lengkap, ERD, dan daftar fitur ada di [PLAN.md](PLAN.md). Bagian struktur folder dan alamat endpoint di sana masih usulan awal; yang berlaku adalah kode dan README ini.
 
 ## Teknologi
 
-- **Backend:** Node.js, Express 5, Zod, jsonwebtoken, bcryptjs
-- **Database:** Supabase (PostgreSQL)
-- **Frontend:** React 19, Vite, Tailwind CSS v4, React Router, motion, font Poppins
+- **Backend:** Node.js, Express 5, Zod, jsonwebtoken, bcryptjs, multer
+- **Database dan file:** Supabase (PostgreSQL dan Storage)
+- **Frontend:** React 19, Vite, Tailwind CSS v4, React Router, axios, motion, qrcode, font Poppins
 - **Hosting dan CI:** Vercel (frontend dan backend), GitHub Actions
 
 ## Menjalankan backend
@@ -56,6 +50,7 @@ Jalankan file di [backend/database](backend/database) pada **SQL Editor** Supaba
 | `008-create-order.sql` | fungsi `create_order` |
 | `009-update-order-status.sql` | fungsi `update_order_status` |
 | `010-stock-finance.sql` | catatan keuangan dan penyesuaian stok |
+| `011-site-settings.sql` | pengaturan toko |
 
 Di **Storage**, buat juga dua bucket:
 
@@ -97,7 +92,17 @@ npm run start:dev
 
 Server berjalan di `http://localhost:3000`.
 
+### Akun uji coba (hanya untuk pengembangan)
+
+```bash
+node scripts/seed-akun-uji.js
+```
+
+Membuat akun `super@uji.test`, `keuangan@uji.test`, `gudang@uji.test`, `cs@uji.test`, dan `pelanggan@uji.test`. Password-nya ada di [seed-akun-uji.js](backend/scripts/seed-akun-uji.js). **Nonaktifkan akun-akun ini sebelum toko dipakai sungguhan.**
+
 ## API
+
+Bagian ini adalah kontrak API yang berlaku. Di frontend saat pengembangan, semua alamat diawali `/api`.
 
 | Method | Alamat | Fungsi | Body | Token |
 |---|---|---|---|---|
@@ -120,10 +125,13 @@ Server berjalan di `http://localhost:3000`.
 | PATCH | `/categories/:id` | ubah kategori | `name`, `isActive` | admin |
 | GET | `/products` | daftar produk | – | – |
 | GET | `/products/:slug` | detail produk | – | – |
-| POST | `/products` | tambah produk | `categoryId`, `name`, `description`, `price`, `gender`, `showOnRail` (opsional) | admin |
+| POST | `/products` | tambah produk | `categoryId`, `name`, `description`, `price`, `gender`, `showOnRail` (opsional), `isActive` (opsional) | admin |
 | PATCH | `/products/:id` | ubah produk | field produk, `isActive` | admin |
 | POST | `/products/:id/variants` | tambah varian | `sku`, `size`, `color`, `stock`, `minStock` (opsional) | admin |
 | POST | `/products/:id/images` | unggah foto | form-data: `image`, `color`, `view` | admin |
+| DELETE | `/products/:id/images/:imageId` | hapus foto | – | admin |
+| DELETE | `/products/:id` | hapus produk yang belum pernah dipesan | – | admin |
+| GET | `/admin/products` | semua produk, termasuk yang disembunyikan | – | admin |
 
 `gender`: `pria`, `wanita`, `unisex`. `view`: `depan`, `serong`, `belakang`. Foto PNG, JPG, atau WebP, maksimal 2 MB.
 
@@ -174,6 +182,7 @@ Urutan status: `diproses` → `dikirim` → `selesai`. Pesanan `menunggu_pembaya
 
 | Method | Alamat | Fungsi | Body | Token |
 |---|---|---|---|---|
+| GET | `/admin/stock` | semua varian dan stoknya | – | admin gudang |
 | GET | `/admin/stock/low` | varian yang stoknya menipis | – | admin gudang |
 | GET | `/admin/stock/movements` | riwayat keluar-masuk stok | – | admin gudang |
 | POST | `/admin/stock/movements` | tambah atau kurangi stok | `variantId`, `type` (`masuk` atau `keluar`), `qty`, `unitCost` (opsional), `note` (opsional) | admin gudang |
@@ -185,6 +194,21 @@ Urutan status: `diproses` → `dikirim` → `selesai`. Pesanan `menunggu_pembaya
 | GET | `/admin/finance/summary` | total pemasukan, pengeluaran, dan laba | query `from`, `to` (opsional, `YYYY-MM-DD`) | admin keuangan |
 | GET | `/admin/finance/entries` | daftar catatan keuangan | query `from`, `to` (opsional) | admin keuangan |
 | POST | `/admin/finance/entries` | catat pemasukan atau pengeluaran manual | `type` (`pemasukan` atau `pengeluaran`), `category`, `amount`, `note` (opsional), `entryDate` (opsional) | admin keuangan |
+
+### Dashboard, akun admin, dan pengaturan
+
+| Method | Alamat | Fungsi | Body | Token |
+|---|---|---|---|---|
+| GET | `/admin/dashboard` | ringkasan 30 hari terakhir | – | semua peran admin |
+| GET | `/admin/users` | daftar akun admin | – | super admin |
+| POST | `/admin/users` | tambah admin | `name`, `email`, `password`, `role`, `phone` (opsional) | super admin |
+| PATCH | `/admin/users/:id` | ubah peran atau status | `role`, `isActive` | super admin |
+| GET | `/admin/customers` | daftar pelanggan (belum ada halamannya) | – | super admin, cs |
+| GET | `/admin/customers/:id/orders` | pesanan seorang pelanggan | – | super admin, cs |
+| GET | `/settings` | data toko | – | – |
+| PUT | `/admin/settings` | ubah data toko | `address`, `mapQuery`, `hours`, `phone` | super admin |
+
+`role`: `super_admin`, `admin_gudang`, `admin_keuangan`, `cs`. Akun pelanggan hanya dibuat lewat `POST /users`.
 
 ### Umum
 
@@ -226,12 +250,25 @@ Buka `http://localhost:5173`. Saat pengembangan, permintaan ke `/api/...` diteru
 
 | Alamat | Halaman |
 |---|---|
-| `/` | beranda: rel baju, keunggulan, kategori, terlaris, promo, cara belanja, testimoni, FAQ, peta lokasi |
-| `/katalog` | daftar produk |
-| `/masuk` | login |
-| `/admin` | panel admin (masih kerangka) |
+| `/` | beranda: rel baju, kategori, terlaris, cara belanja, testimoni, FAQ, peta |
+| `/katalog`, `/produk/:slug` | daftar dan detail produk |
+| `/masuk`, `/daftar` | login dan daftar |
+| `/keranjang`, `/checkout` | keranjang dan checkout |
+| `/pesanan`, `/pesanan/:id` | riwayat pesanan, pembayaran QRIS |
+| `/tentang`, `/faq`, `/kontak`, `/syarat`, `/privasi` | halaman info toko |
 
-Halaman lain masih bertuliskan "segera hadir".
+### Panel admin
+
+| Alamat | Halaman | Peran |
+|---|---|---|
+| `/admin` | dashboard | semua peran admin |
+| `/admin/pesanan` | pesanan | super admin, admin gudang |
+| `/admin/pembayaran` | verifikasi pembayaran | super admin, admin keuangan |
+| `/admin/keuangan` | laporan keuangan | super admin, admin keuangan |
+| `/admin/stok` | stok | super admin, admin gudang |
+| `/admin/produk` | tambah, ubah, dan hapus produk | super admin, admin gudang |
+| `/admin/pengguna` | akun admin | super admin |
+| `/admin/pengaturan` | alamat, peta, jam buka, WhatsApp | super admin |
 
 ### Rel baju di beranda
 
@@ -245,7 +282,7 @@ Data pakaian ada di [pieces.js](frontend/src/components/rail/pieces.js). Fotonya
 
 Contoh: `tanktop-hitam-serong.webp`. Foto harus berlatar transparan. Pakaian yang belum punya foto memakai gambar sementara `.svg`. Setelah menambah foto, daftarkan namanya di `PHOTOS` di `pieces.js`.
 
-Alamat toko, jam buka, dan telepon pada peta masih contoh, diubah di `STORE` dalam [HomeSections.jsx](frontend/src/components/home/HomeSections.jsx).
+Alamat toko, titik peta, jam buka, dan WhatsApp diubah dari `/admin/pengaturan`. Sebelum pernah disimpan, yang dipakai adalah data contoh di [store-info.js](frontend/src/utils/store-info.js).
 
 ### Struktur frontend
 
@@ -256,9 +293,10 @@ frontend/src/
   auth/              status login
   layouts/           kerangka toko dan admin
   pages/store/       halaman toko
+  pages/admin/       halaman admin
   components/rail/   rel baju di beranda
   components/home/   bagian-bagian beranda
-  utils/             format rupiah
+  utils/             format rupiah, data toko, status pesanan
 ```
 
 ## Deploy dan CI
