@@ -15,6 +15,7 @@ import settings from '../services/settings/routes/index.js';
 import shipping from '../services/shipping/routes/index.js';
 import returns from '../services/returns/routes/index.js';
 import testimonials from '../services/testimonials/routes/index.js';
+import promos from '../services/promos/routes/index.js';
 
 const router = Router();
 
@@ -34,5 +35,6 @@ router.use('/', settings);
 router.use('/', shipping);
 router.use('/', returns);
 router.use('/', testimonials);
+router.use('/', promos);
 
 export default router;

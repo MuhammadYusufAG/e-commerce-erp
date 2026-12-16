@@ -24,7 +24,8 @@ Versi online dan komputer pengembang memakai database yang sama. Akun, produk, d
 | Admin: kategori | selesai |
 | Retur dan penukaran | selesai, butuh `012-returns.sql` |
 | Testimoni pembeli | selesai, butuh `013-testimonials.sql` |
-| Promo, blog, CRM, analitik pengunjung | belum |
+| Promo diskon | selesai, butuh `014-promos.sql` |
+| Blog, CRM, analitik pengunjung | belum |
 
 Rencana lengkap, ERD, dan daftar fitur ada di [PLAN.md](PLAN.md). Bagian struktur folder dan alamat endpoint di sana masih usulan awal; yang berlaku adalah kode dan README ini.
 
@@ -65,6 +66,7 @@ Jalankan file di [backend/database](backend/database) pada **SQL Editor** Supaba
 | `011-site-settings.sql` | pengaturan toko |
 | `012-returns.sql` | retur dan tukar, bucket privat `return-photos` |
 | `013-testimonials.sql` | testimoni pembeli |
+| `014-promos.sql` | promo, harga setelah diskon, `create_order` baru |
 
 Di **Storage**, buat juga dua bucket:
 
@@ -267,6 +269,18 @@ Pengajuan dibuka 7 hari sejak pesanan `selesai`. Urutan status: `diajukan` → `
 
 Ulasan hanya bisa ditulis setelah ada pesanan `selesai`, satu per akun. Ulasan baru atau yang diubah menunggu disetujui lagi. Di beranda nama tampil sebagai nama depan dan inisial.
 
+### Promo
+
+| Method | Alamat | Fungsi | Body | Token |
+|---|---|---|---|---|
+| GET | `/promos` | promo yang sedang berjalan | – | – |
+| GET | `/admin/promos` | semua promo | – | admin gudang |
+| POST | `/admin/promos` | tambah promo | `title`, `discountPercent` (1–90), `productId`, `categoryId` (keduanya `null` berarti semua produk), `startsAt`, `endsAt` | admin gudang |
+| PATCH | `/admin/promos/:id` | ubah atau matikan | field promo, `isActive` | admin gudang |
+| DELETE | `/admin/promos/:id` | hapus promo | – | admin gudang |
+
+Harga setelah diskon dihitung database (`final_price`), dipakai di katalog, keranjang, dan saat pesanan dibuat. Diskon tidak dijumlahkan, dipakai yang terbesar. Pesanan yang sudah dibuat menyimpan harganya sendiri dan tidak berubah saat promo berakhir.
+
 ### Umum
 
 Token dikirim lewat header `Authorization: Bearer <accessToken>`. Access token berlaku 15 menit, refresh token 7 hari.
@@ -329,6 +343,7 @@ Super admin hanya mengurus akun dan data toko. Pekerjaan harian dipegang admin l
 | Lihat angka pendapatan di dashboard | ya | – | ya | – |
 | Lihat daftar pelanggan | – | – | – | ya |
 | Tampilkan atau sembunyikan testimoni | – | – | – | ya |
+| Atur promo | – | ya | – | – |
 | Lihat pesanan dan retur | – | ya | retur saja | ya |
 
 ### Panel admin
@@ -346,6 +361,7 @@ Super admin hanya mengurus akun dan data toko. Pekerjaan harian dipegang admin l
 | `/admin/stok` | stok | admin gudang |
 | `/admin/produk` | tambah, ubah, dan hapus produk | admin gudang |
 | `/admin/kategori` | tambah, ganti nama, dan nonaktifkan kategori | admin gudang |
+| `/admin/promo` | diskon produk, kategori, atau semua produk | admin gudang |
 | `/admin/pengguna` | akun admin | super admin |
 | `/admin/pengaturan` | alamat, peta, jam buka, WhatsApp | super admin |
 
