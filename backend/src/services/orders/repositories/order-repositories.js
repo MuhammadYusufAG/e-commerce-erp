@@ -7,7 +7,7 @@ const generateCode = customAlphabet('23456789ABCDEFGHJKLMNPQRSTUVWXYZ', 8);
 
 const COLUMNS = `id, order_number, status, subtotal, shipping_cost, total, created_at,
   items:order_items(id, variant_id, product_name, price, qty),
-  payment:payments(method, amount, status, paid_at),
+  payment:payments(method, amount, status, paid_at, reject_reason),
   shipment:shipments(recipient, phone, address, tracking_number, status,
     method:shipping_methods(name, area))`;
 

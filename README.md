@@ -27,6 +27,7 @@ Versi online dan komputer pengembang memakai database yang sama. Akun, produk, d
 | Promo diskon | selesai, butuh `014-promos.sql` |
 | Analitik pengunjung | selesai, butuh `015-page-views.sql` |
 | CRM (calon pelanggan dan riwayat kontak) | selesai, butuh `016-crm.sql` |
+| OCR bukti bayar (petunjuk untuk admin) | selesai, butuh `017-payment-review.sql` |
 | Blog | belum |
 
 Rencana lengkap, ERD, dan daftar fitur ada di [PLAN.md](PLAN.md). Bagian struktur folder dan alamat endpoint di sana masih usulan awal; yang berlaku adalah kode dan README ini.
@@ -71,6 +72,7 @@ Jalankan file di [backend/database](backend/database) pada **SQL Editor** Supaba
 | `014-promos.sql` | promo, harga setelah diskon, `create_order` baru |
 | `015-page-views.sql` | catatan kunjungan dan ringkasannya |
 | `016-crm.sql` | calon pelanggan dan riwayat kontak |
+| `017-payment-review.sql` | alasan penolakan dan penanda bukti bayar yang dipakai ulang |
 
 Di **Storage**, buat juga dua bucket:
 
@@ -194,7 +196,7 @@ Harga, ongkir, total, dan stok dihitung di server.
 | GET | `/orders/:id/qris` | teks QRIS dengan nominal pesanan | – | ya |
 | POST | `/orders/:id/payment-proof` | unggah bukti bayar | form-data: `image` | ya |
 | GET | `/payments` | pembayaran yang perlu diperiksa | – | admin keuangan |
-| PATCH | `/payments/:id` | terima atau tolak | `status` (`lunas` atau `ditolak`) | admin keuangan |
+| PATCH | `/payments/:id` | terima atau tolak | `status`; `reason` wajib untuk `ditolak`; `transactionRef` opsional untuk `lunas` | admin keuangan |
 
 Pembayaran tidak terdeteksi otomatis, admin memeriksa mutasi lalu mengonfirmasi. Ini bukan integrasi resmi DANA.
 

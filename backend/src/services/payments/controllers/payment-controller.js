@@ -2,6 +2,7 @@ import PaymentRepository from '../repositories/payment-repositories.js';
 import response from '../../../utils/response.js';
 import NotFoundError from '../../../exceptions/not-found-error.js';
 import InvariantError from '../../../exceptions/invariant-error.js';
+import { getMerchant } from '../../../utils/qris.js';
 
 const paymentRepository = new PaymentRepository();
 
@@ -18,13 +19,17 @@ export const uploadProof = async (req, res) => {
 };
 
 export const getPendingPayments = async (req, res) => {
-  const payments = await paymentRepository.getPendingPayments();
+  const [payments, usedRefs] = await Promise.all([
+    paymentRepository.getPendingPayments(),
+    paymentRepository.getUsedRefs(),
+  ]);
+  const merchant = getMerchant(process.env.QRIS_STATIC);
 
-  return response(res, 200, 'Pembayaran yang perlu diperiksa', { payments });
+  return response(res, 200, 'Pembayaran yang perlu diperiksa', { payments, usedRefs, merchant });
 };
 
 export const verifyPayment = async (req, res) => {
-  const payment = await paymentRepository.verifyPayment(req.params.id, req.user.id, req.validated.status);
+  const payment = await paymentRepository.verifyPayment(req.params.id, req.user.id, req.validated);
   if (!payment) {
     throw new NotFoundError('Pembayaran tidak ditemukan atau sudah diperiksa');
   }
