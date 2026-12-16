@@ -298,14 +298,17 @@ export default function Dashboard() {
             <section className="rounded-3xl bg-accent p-5 text-white shadow-[0_12px_40px_rgba(27,44,193,0.35)]">
               <h2 className="text-sm font-medium text-white/80">Perlu ditindak</h2>
               <div className="mt-3 space-y-2">
-                {can('super_admin', 'admin_keuangan') && (
+                {can('admin_keuangan') && (
                   <TodoItem to="/admin/pembayaran" label="Verifikasi QRIS" value={data.todo.pendingPayments} note="Bukti bayar menunggu" />
                 )}
-                {can('super_admin', 'admin_gudang') && (
+                {can('admin_gudang') && (
                   <>
                     <TodoItem to="/admin/pesanan" label="Siap dikirim" value={data.todo.toShip} note="Pesanan sudah dibayar" />
                     <TodoItem to="/admin/stok" label="Stok menipis" value={data.todo.lowStock} note={`${data.todo.outOfStock} varian habis`} />
                   </>
+                )}
+                {can('super_admin') && (
+                  <p className="text-sm text-white/80">Kelola akun di menu <Link to="/admin/pengguna" className="underline">Admin</Link> dan data toko di <Link to="/admin/pengaturan" className="underline">Pengaturan</Link>.</p>
                 )}
                 {can('cs') && (
                   <p className="text-sm text-white/80">Bantu pelanggan lewat menu <Link to="/admin/pesanan" className="underline">Pesanan</Link> dan <Link to="/admin/retur" className="underline">Retur</Link>.</p>
@@ -343,7 +346,7 @@ export default function Dashboard() {
           <section className={card}>
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-medium text-[#6B6B6B]">Produk terlaris</h2>
-              {can('super_admin', 'admin_gudang') && <Link to="/admin/stok" className="text-xs font-medium text-accent">Lihat stok →</Link>}
+              {can('admin_gudang') && <Link to="/admin/stok" className="text-xs font-medium text-accent">Lihat stok →</Link>}
             </div>
             {data.topProducts.length === 0
               ? <p className="mt-4 text-sm text-[#6B6B6B]">Belum ada penjualan yang dibayar.</p>

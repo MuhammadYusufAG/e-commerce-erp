@@ -19,11 +19,11 @@ function ReturnCard({ entry, onDecide, isBusy, role }) {
   const [label, color] = RETURN_STATUS[entry.status];
   const refund = entry.item.price * entry.qty;
   // sama dengan aturan di server: barang diurus gudang, uang keluar diurus keuangan
-  const isGoodsAdmin = role === 'super_admin' || role === 'admin_gudang';
+  const isGoodsAdmin = role === 'admin_gudang';
   const completer = entry.type === 'retur' ? 'admin_keuangan' : 'admin_gudang';
   const canAdvance = entry.status === 'diajukan'
     ? isGoodsAdmin
-    : entry.status === 'disetujui' && (role === 'super_admin' || role === completer);
+    : entry.status === 'disetujui' && role === completer;
   const canReject = isGoodsAdmin && (entry.status === 'diajukan' || entry.status === 'disetujui');
 
   const submit = (event) => {

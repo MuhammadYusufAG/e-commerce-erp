@@ -65,7 +65,7 @@ function MethodForm({ method, onSaved, onCancel }) {
 }
 
 export default function Shipping() {
-  const { user, authApi } = useAuth();
+  const { authApi } = useAuth();
   const [methods, setMethods] = useState(null);
   const [editing, setEditing] = useState(null); // 'baru' atau id tarif
   const [deleting, setDeleting] = useState(null);
@@ -179,9 +179,7 @@ export default function Shipping() {
                         >
                           {method.is_active ? 'Nonaktifkan' : 'Aktifkan'}
                         </button>
-                        {user.role === 'super_admin' && (
-                          <button type="button" onClick={() => { setDeleting(method.id); setError(''); setNotice(''); }} className="rounded-full border border-red-200 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Hapus</button>
-                        )}
+                        <button type="button" onClick={() => { setDeleting(method.id); setError(''); setNotice(''); }} className="rounded-full border border-red-200 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Hapus</button>
                       </div>
                     )}
                 </div>
