@@ -43,6 +43,7 @@ export default function AdminLayout() {
         </nav>
         <p className="mt-6 text-xs text-neutral-500">{user.name} · {user.role.replace('_', ' ')}</p>
         <div className="flex gap-4">
+          <Link to="/akun" className="text-sm font-medium text-[#6B6B6B] hover:text-accent">Akun</Link>
           <Link to="/" className="text-sm font-medium text-[#6B6B6B] hover:text-accent">Lihat toko</Link>
           <button type="button" onClick={logout} className="text-sm font-medium text-accent">Keluar</button>
         </div>

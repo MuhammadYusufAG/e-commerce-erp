@@ -6,6 +6,7 @@ import Home from './pages/store/Home.jsx';
 import ComingSoon from './pages/store/ComingSoon.jsx';
 import Catalog from './pages/store/Catalog.jsx';
 import Login from './pages/store/Login.jsx';
+import Account from './pages/store/Account.jsx';
 import ProductDetail from './pages/store/ProductDetail.jsx';
 import Cart from './pages/store/Cart.jsx';
 import Register from './pages/store/Register.jsx';
@@ -43,6 +44,7 @@ export default function App() {
             <Route path="pesanan" element={<Orders />} />
             <Route path="pesanan/:id" element={<OrderDetail />} />
             <Route path="masuk" element={<Login />} />
+            <Route path="akun" element={<Account />} />
             <Route path="daftar" element={<Register />} />
             <Route path="tentang" element={<About />} />
             <Route path="faq" element={<Faq />} />
