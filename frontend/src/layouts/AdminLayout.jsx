@@ -13,6 +13,7 @@ const LINKS = [
   { to: '/admin/pengiriman', label: 'Pengiriman', roles: ['admin_gudang'] },
   { to: '/admin/stok', label: 'Stok', roles: ['admin_gudang'] },
   { to: '/admin/produk', label: 'Produk', roles: ['admin_gudang'] },
+  { to: '/admin/kategori', label: 'Kategori', roles: ['admin_gudang'] },
   { to: '/admin/pengguna', label: 'Admin', roles: ['super_admin'] },
   { to: '/admin/pengaturan', label: 'Pengaturan', roles: ['super_admin'] },
 ];

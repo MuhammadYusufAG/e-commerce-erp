@@ -24,6 +24,7 @@ import AdminSettings from './pages/admin/Settings.jsx';
 import AdminShipping from './pages/admin/Shipping.jsx';
 import AdminReturns from './pages/admin/Returns.jsx';
 import AdminCustomers from './pages/admin/Customers.jsx';
+import AdminCategories from './pages/admin/Categories.jsx';
 import AdminDashboard from './pages/admin/Dashboard.jsx';
 import AdminProducts from './pages/admin/Products.jsx';
 import AdminProductEditor from './pages/admin/ProductEditor.jsx';
@@ -62,6 +63,7 @@ export default function App() {
             <Route path="pengiriman" element={<AdminShipping />} />
             <Route path="retur" element={<AdminReturns />} />
             <Route path="pelanggan" element={<AdminCustomers />} />
+            <Route path="kategori" element={<AdminCategories />} />
             <Route path="pengguna" element={<AdminUsers />} />
           </Route>
         </Routes>
