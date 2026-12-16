@@ -23,7 +23,8 @@ Versi online dan komputer pengembang memakai database yang sama. Akun, produk, d
 | Admin: pelanggan (untuk cs) | selesai |
 | Admin: kategori | selesai |
 | Retur dan penukaran | selesai, butuh `012-returns.sql` |
-| Promo, blog, testimoni, CRM, analitik pengunjung | belum |
+| Testimoni pembeli | selesai, butuh `013-testimonials.sql` |
+| Promo, blog, CRM, analitik pengunjung | belum |
 
 Rencana lengkap, ERD, dan daftar fitur ada di [PLAN.md](PLAN.md). Bagian struktur folder dan alamat endpoint di sana masih usulan awal; yang berlaku adalah kode dan README ini.
 
@@ -63,6 +64,7 @@ Jalankan file di [backend/database](backend/database) pada **SQL Editor** Supaba
 | `010-stock-finance.sql` | catatan keuangan dan penyesuaian stok |
 | `011-site-settings.sql` | pengaturan toko |
 | `012-returns.sql` | retur dan tukar, bucket privat `return-photos` |
+| `013-testimonials.sql` | testimoni pembeli |
 
 Di **Storage**, buat juga dua bucket:
 
@@ -253,6 +255,18 @@ Urutan status: `diproses` → `dikirim` → `selesai`. Pesanan `menunggu_pembaya
 
 Pengajuan dibuka 7 hari sejak pesanan `selesai`. Urutan status: `diajukan` → `disetujui` → `selesai`, dan bisa `ditolak` sebelum selesai. Stok dan keuangan baru berubah saat `selesai`: retur tercatat sebagai pengeluaran `refund` (harga barang, tanpa ongkir), tukar mengurangi stok pengganti. Transfer dana dilakukan admin di luar aplikasi.
 
+### Testimoni
+
+| Method | Alamat | Fungsi | Body | Token |
+|---|---|---|---|---|
+| GET | `/testimonials` | 6 testimoni terbaru yang sudah disetujui | – | – |
+| GET | `/testimonials/me` | ulasan sendiri dan boleh tidaknya menulis | – | ya |
+| PUT | `/testimonials/me` | kirim atau ubah ulasan | `rating` (1–5), `content` (10–500 karakter) | ya |
+| GET | `/admin/testimonials` | semua ulasan | – | cs |
+| PATCH | `/admin/testimonials/:id` | tampilkan atau sembunyikan | `isPublished` | cs |
+
+Ulasan hanya bisa ditulis setelah ada pesanan `selesai`, satu per akun. Ulasan baru atau yang diubah menunggu disetujui lagi. Di beranda nama tampil sebagai nama depan dan inisial.
+
 ### Umum
 
 Token dikirim lewat header `Authorization: Bearer <accessToken>`. Access token berlaku 15 menit, refresh token 7 hari.
@@ -314,6 +328,7 @@ Super admin hanya mengurus akun dan data toko. Pekerjaan harian dipegang admin l
 | Verifikasi pembayaran, catatan keuangan | – | – | ya | – |
 | Lihat angka pendapatan di dashboard | ya | – | ya | – |
 | Lihat daftar pelanggan | – | – | – | ya |
+| Tampilkan atau sembunyikan testimoni | – | – | – | ya |
 | Lihat pesanan dan retur | – | ya | retur saja | ya |
 
 ### Panel admin
@@ -322,6 +337,7 @@ Super admin hanya mengurus akun dan data toko. Pekerjaan harian dipegang admin l
 |---|---|---|
 | `/admin` | dashboard | semua peran admin |
 | `/admin/pelanggan` | pelanggan dan riwayat pesanannya | cs |
+| `/admin/testimoni` | menyetujui testimoni pembeli | cs |
 | `/admin/pesanan` | pesanan | admin gudang; cs hanya melihat |
 | `/admin/retur` | retur dan tukar | gudang, keuangan; cs hanya melihat |
 | `/admin/pembayaran` | verifikasi pembayaran | admin keuangan |

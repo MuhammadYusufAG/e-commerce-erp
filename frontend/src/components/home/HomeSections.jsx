@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { api } from '../../api/client.js';
 import { PIECES } from '../rail/pieces.js';
 import { formatRupiah } from '../../utils/format.js';
 import FaqList from '../FaqList.jsx';
@@ -6,7 +8,7 @@ import {
   useStore, mapEmbedUrl, mapLinkUrl,
 } from '../../utils/store-info.js';
 
-// Data sementara; nanti diganti data dari database (categories, products, promos, testimonials, faqs)
+// Data sementara; nanti diganti data dari database (categories, products, promos, faqs)
 const FEATURES = [
   { title: 'Bayar COD atau QRIS', text: 'Bayar di tempat atau scan QRIS.', icon: 'M3 7h18v10H3zM3 11h18M7 15h3' },
   { title: 'Ukuran S sampai XL', text: 'Panduan ukuran di tiap produk.', icon: 'M4 8l4-4 4 4M8 4v16M14 12h6M14 16h6M14 8h6' },
@@ -22,12 +24,6 @@ const STEPS = [
   { title: 'Pilih pakaian', text: 'Tentukan warna dan ukuran, lalu masukkan ke keranjang.' },
   { title: 'Bayar', text: 'Pilih COD, atau scan QRIS lalu unggah bukti bayar.' },
   { title: 'Barang dikirim', text: 'Pesanan dikemas dan dikirim; status bisa dilacak.' },
-];
-
-const TESTIMONIALS = [
-  { name: 'Rina', city: 'Bandung', text: 'Bahannya adem, jahitannya rapi. Ukuran M pas di badan.' },
-  { name: 'Dimas', city: 'Jakarta', text: 'Pesan pagi, sore sudah dikemas. Bayar COD jadi tenang.' },
-  { name: 'Salsa', city: 'Surabaya', text: 'Warnanya sama seperti di foto. Mau beli warna lain lagi.' },
 ];
 
 const byId = (id) => PIECES.find((piece) => piece.id === id);
@@ -50,6 +46,14 @@ function SectionHeader({ eyebrow, title, link }) {
 
 export default function HomeSections() {
   const store = useStore();
+  const [testimonials, setTestimonials] = useState([]);
+
+  useEffect(() => {
+    // bagian ini disembunyikan kalau belum ada testimoni atau gagal dimuat
+    api('/testimonials')
+      .then((data) => setTestimonials(data.testimonials))
+      .catch(() => {});
+  }, []);
 
   return (
     <div className="mt-10 space-y-16 sm:mt-14 sm:space-y-20">
@@ -164,21 +168,22 @@ export default function HomeSections() {
       </section>
 
       {/* Testimoni */}
-      <section>
-        <SectionHeader eyebrow="Testimoni" title="Kata mereka" />
-        <div className="grid gap-3 sm:gap-4 md:grid-cols-3">
-          {TESTIMONIALS.map((item) => (
-            <figure key={item.name} className="rounded-3xl bg-white p-6">
-              <p className="text-accent" aria-label="5 dari 5 bintang">★★★★★</p>
-              <blockquote className="mt-3 text-sm leading-relaxed">“{item.text}”</blockquote>
-              <figcaption className="mt-4 text-sm">
-                <span className="font-semibold">{item.name}</span>
-                <span className="text-[#6B6B6B]"> · {item.city}</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
+      {testimonials.length > 0 && (
+        <section>
+          <SectionHeader eyebrow="Testimoni" title="Kata mereka" />
+          <div className="grid gap-3 sm:gap-4 md:grid-cols-3">
+            {testimonials.map((item) => (
+              <figure key={item.id} className="rounded-3xl bg-white p-6">
+                <p className="text-accent" role="img" aria-label={`${item.rating} dari 5 bintang`}>
+                  {'★'.repeat(item.rating)}<span className="text-[#D4D4D4]">{'★'.repeat(5 - item.rating)}</span>
+                </p>
+                <blockquote className="mt-3 text-sm leading-relaxed break-words">“{item.content}”</blockquote>
+                <figcaption className="mt-4 text-sm font-semibold">{item.name}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* FAQ singkat */}
       <section className="grid gap-6 md:grid-cols-[1fr_1.6fr]">
