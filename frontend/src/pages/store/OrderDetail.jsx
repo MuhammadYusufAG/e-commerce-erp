@@ -46,14 +46,15 @@ function QrisPayment({ order, onUploaded }) {
 
   const handleFile = (event) => {
     const chosen = event.target.files[0];
-    setError('');
-    if (!chosen) return;
-    if (!PROOF_TYPES.includes(chosen.type)) {
-      setError('Foto harus PNG, JPG, atau WebP');
-      return;
-    }
-    if (chosen.size > MAX_PROOF_SIZE) {
-      setError('Ukuran foto maksimal 2 MB');
+    let problem = '';
+    if (chosen && !PROOF_TYPES.includes(chosen.type)) problem = 'Foto harus PNG, JPG, atau WebP';
+    else if (chosen && chosen.size > MAX_PROOF_SIZE) problem = 'Ukuran foto maksimal 2 MB';
+    setError(problem);
+    // foto sebelumnya harus ikut dibuang, supaya tidak terkirim tanpa disadari
+    if (!chosen || problem) {
+      event.target.value = '';
+      setFile(null);
+      setPreview('');
       return;
     }
     setFile(chosen);
