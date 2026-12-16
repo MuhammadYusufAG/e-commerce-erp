@@ -81,6 +81,7 @@ Pengembalian dana (retur) hanya bisa diselesaikan admin keuangan, dan tercatat s
 1. Masuk sebagai `cs@uji.test`.
 2. Buka **Pelanggan**, cari pelanggan tadi, lihat riwayat pesanannya.
 3. Buka **Testimoni**, tekan **Tampilkan di beranda**. Muat ulang beranda.
+4. Buka **CRM**, tambah satu calon pelanggan, tekan **Catatan** untuk mencatat percakapan, lalu ubah statusnya.
 
 ### 9. Laporan
 
@@ -124,7 +125,7 @@ Lalu buka <http://localhost:5173>. Siapkan juga tangkapan layar tiap langkah, un
 | Bagaimana kalau dua orang membeli stok terakhir? | Pesanan dibuat oleh satu fungsi database yang mengunci baris stok, jadi yang kedua ditolak. |
 | Apakah QRIS-nya resmi? | Bukan integrasi resmi DANA. QR dibuat dari QRIS statis toko dengan nominal pesanan, lalu admin mengonfirmasi manual. |
 | Bagaimana input diamankan? | Semua input diperiksa Zod di server, dan hak akses dicek di tiap permintaan admin. |
-| Apa kekurangannya? | Pembayaran belum otomatis, notifikasi email belum ada, serta blog dan CRM belum dibuat. |
+| Apa kekurangannya? | Pembayaran belum otomatis, notifikasi email belum ada, serta blog belum dibuat. |
 
 ## Sesudah demo
 

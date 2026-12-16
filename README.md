@@ -26,7 +26,8 @@ Versi online dan komputer pengembang memakai database yang sama. Akun, produk, d
 | Testimoni pembeli | selesai, butuh `013-testimonials.sql` |
 | Promo diskon | selesai, butuh `014-promos.sql` |
 | Analitik pengunjung | selesai, butuh `015-page-views.sql` |
-| Blog, CRM | belum |
+| CRM (calon pelanggan dan riwayat kontak) | selesai, butuh `016-crm.sql` |
+| Blog | belum |
 
 Rencana lengkap, ERD, dan daftar fitur ada di [PLAN.md](PLAN.md). Bagian struktur folder dan alamat endpoint di sana masih usulan awal; yang berlaku adalah kode dan README ini.
 
@@ -69,6 +70,7 @@ Jalankan file di [backend/database](backend/database) pada **SQL Editor** Supaba
 | `013-testimonials.sql` | testimoni pembeli |
 | `014-promos.sql` | promo, harga setelah diskon, `create_order` baru |
 | `015-page-views.sql` | catatan kunjungan dan ringkasannya |
+| `016-crm.sql` | calon pelanggan dan riwayat kontak |
 
 Di **Storage**, buat juga dua bucket:
 
@@ -292,6 +294,20 @@ Harga setelah diskon dihitung database (`final_price`), dipakai di katalog, kera
 
 Yang disimpan hanya id acak per browser dan alamat halaman. Kunjungan akun admin dan halaman admin tidak dihitung. Angka pengunjung adalah perkiraan: satu orang dengan dua browser terhitung dua.
 
+### CRM (customer service)
+
+| Method | Alamat | Fungsi | Body | Token |
+|---|---|---|---|---|
+| GET | `/admin/leads` | calon pelanggan | – | cs |
+| POST | `/admin/leads` | tambah | `name`, `email` atau `phone`, `source`, `status` (opsional) | cs |
+| PATCH | `/admin/leads/:id` | ubah data atau status | field di atas | cs |
+| DELETE | `/admin/leads/:id` | hapus beserta catatannya | – | cs |
+| GET | `/admin/leads/:id/interactions` | riwayat kontak calon | – | cs |
+| GET | `/admin/customers/:id/interactions` | riwayat kontak pelanggan | – | cs |
+| POST | `/admin/interactions` | catat kontak | `leadId` atau `userId`, `channel`, `note` | cs |
+
+`status`: `baru`, `dihubungi`, `tertarik`, `jadi_pelanggan`, `tidak_tertarik`. `source`: `instagram`, `whatsapp`, `toko`, `website`, `lainnya`. `channel`: `whatsapp`, `telepon`, `email`, `langsung`, `lainnya`.
+
 ### Umum
 
 Token dikirim lewat header `Authorization: Bearer <accessToken>`. Access token berlaku 15 menit, refresh token 7 hari.
@@ -355,6 +371,7 @@ Super admin hanya mengurus akun dan data toko. Pekerjaan harian dipegang admin l
 | Lihat daftar pelanggan | – | – | – | ya |
 | Tampilkan atau sembunyikan testimoni | – | – | – | ya |
 | Atur promo | – | ya | – | – |
+| CRM: calon pelanggan dan riwayat kontak | – | – | – | ya |
 | Lihat pesanan dan retur | – | ya | retur saja | ya |
 
 ### Panel admin
@@ -363,6 +380,7 @@ Super admin hanya mengurus akun dan data toko. Pekerjaan harian dipegang admin l
 |---|---|---|
 | `/admin` | dashboard | semua peran admin |
 | `/admin/pelanggan` | pelanggan dan riwayat pesanannya | cs |
+| `/admin/crm` | calon pelanggan dan riwayat kontak | cs |
 | `/admin/testimoni` | menyetujui testimoni pembeli | cs |
 | `/admin/pesanan` | pesanan | admin gudang; cs hanya melihat |
 | `/admin/retur` | retur dan tukar | gudang, keuangan; cs hanya melihat |
