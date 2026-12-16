@@ -34,6 +34,20 @@ class CrmRepository {
     }));
   }
 
+  // Nomor atau email yang sudah dipakai calon lain ditolak
+  async verifyNewContact({ phone, email }, excludeId) {
+    const contacts = [['phone', phone, 'Nomor telepon'], ['email', email, 'Email']]
+      .filter(([, value]) => value);
+
+    await Promise.all(contacts.map(async ([column, value, label]) => {
+      let query = supabase.from('leads').select('name').eq(column, value).limit(1);
+      if (excludeId) query = query.neq('id', excludeId);
+      const { data, error } = await query;
+      checkError(error);
+      if (data.length > 0) throw new InvariantError(`${label} sudah dipakai ${data[0].name}`);
+    }));
+  }
+
   async addLead(lead) {
     const { data, error } = await supabase
       .from('leads').insert(lead).select(LEAD_COLUMNS).single();
