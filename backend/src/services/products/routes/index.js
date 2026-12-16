@@ -20,7 +20,8 @@ router.post('/products', adminOnly, validate(createProductSchema), createProduct
 router.patch('/products/:id', adminOnly, validate(updateProductSchema), updateProduct);
 router.post('/products/:id/variants', adminOnly, validate(createVariantSchema), createVariant);
 router.post('/products/:id/images', adminOnly, uploadImage, validate(createImageSchema), createImage);
-router.delete('/products/:id', adminOnly, deleteProduct);
+// hapus permanen hanya super admin; admin gudang cukup menyembunyikan
+router.delete('/products/:id', authenticateToken, authorize('super_admin'), deleteProduct);
 router.delete('/products/:id/images/:imageId', adminOnly, deleteImage);
 router.get('/admin/products', adminOnly, getAllProducts);
 

@@ -82,7 +82,7 @@ function OrderActions({ order, onChange, isBusy }) {
   );
 }
 
-function OrderRow({ order, onChange, isBusy }) {
+function OrderRow({ order, onChange, isBusy, canEdit }) {
   const [statusLabel, statusClass] = statusOf(order.status);
 
   return (
@@ -122,14 +122,15 @@ function OrderRow({ order, onChange, isBusy }) {
       </details>
 
       <div className="mt-4">
-        <OrderActions order={order} onChange={onChange} isBusy={isBusy} />
+        {canEdit && <OrderActions order={order} onChange={onChange} isBusy={isBusy} />}
       </div>
     </li>
   );
 }
 
 export default function AdminOrders() {
-  const { authApi } = useAuth();
+  const { user, authApi } = useAuth();
+  const canEdit = ['super_admin', 'admin_gudang'].includes(user.role);
   const [orders, setOrders] = useState(null);
   const [filter, setFilter] = useState('diproses');
   const [error, setError] = useState('');
@@ -168,7 +169,7 @@ export default function AdminOrders() {
   return (
     <div className="mx-auto max-w-4xl">
       <h1 className="text-2xl font-semibold">Pesanan</h1>
-      <p className="text-sm text-[#6B6B6B]">Kirim pesanan yang sudah dibayar, lalu tandai selesai saat diterima</p>
+      <p className="text-sm text-[#6B6B6B]">{canEdit ? 'Kirim pesanan yang sudah dibayar, lalu tandai selesai saat diterima' : 'Lihat status pesanan pelanggan'}</p>
 
       {orders && (
         <div role="group" aria-label="Saring status" className="mt-5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
@@ -205,7 +206,7 @@ export default function AdminOrders() {
       {shown.length > 0 && (
         <ul className="mt-4 space-y-3">
           {shown.map((order) => (
-            <OrderRow key={order.id} order={order} onChange={changeStatus} isBusy={busyId === order.id} />
+            <OrderRow key={order.id} order={order} onChange={changeStatus} isBusy={busyId === order.id} canEdit={canEdit} />
           ))}
         </ul>
       )}

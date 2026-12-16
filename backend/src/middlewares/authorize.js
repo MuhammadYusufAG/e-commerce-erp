@@ -8,6 +8,7 @@ const authorize = (...roles) => async (req, res, next) => {
   if (!roles.includes(role)) {
     throw new AuthorizationError('Anda tidak punya akses');
   }
+  req.user.role = role; // dipakai controller untuk aturan yang lebih rinci
   next();
 };
 
