@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../../auth/auth-context.js';
 import { formatRupiah } from '../../utils/format.js';
+import VisitorSection from '../../components/VisitorSection.jsx';
 
 // Gaya kartu kaca seperti referensi: putih tembus pandang di atas latar biru lembut
 const card = 'rounded-3xl border border-white/70 bg-white/70 p-5 shadow-[0_8px_30px_rgba(27,44,193,0.06)] backdrop-blur-xl';
@@ -324,6 +325,8 @@ export default function Dashboard() {
               </div>
             </section>
           </div>
+
+          <VisitorSection className={`${card} lg:col-span-3`} />
 
           {/* Funnel pesanan */}
           <section className={card}>
