@@ -1,9 +1,17 @@
 import AdminRepository from '../repositories/admin-repositories.js';
+import UserRepository from '../../users/repositories/user-repositories.js';
 import response from '../../../utils/response.js';
 import NotFoundError from '../../../exceptions/not-found-error.js';
 import InvariantError from '../../../exceptions/invariant-error.js';
 
 const adminRepository = new AdminRepository();
+const userRepository = new UserRepository();
+
+export const createAdmin = async (req, res) => {
+  const user = await userRepository.addUser(req.validated);
+
+  return response(res, 201, 'Admin berhasil ditambahkan', { user });
+};
 
 export const getUsers = async (req, res) => {
   const users = await adminRepository.getUsers();

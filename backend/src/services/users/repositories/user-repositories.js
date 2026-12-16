@@ -8,12 +8,13 @@ const SALT_ROUNDS = 10;
 const UNIQUE_VIOLATION = '23505';
 
 class UserRepository {
-  async addUser({ name, email, password, phone }) {
+  // role hanya diisi oleh super admin lewat /admin/users; pendaftaran biasa memakai bawaan database (pelanggan)
+  async addUser({ name, email, password, phone, role }) {
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
     const { data, error } = await supabase
       .from('users')
-      .insert({ name, email, phone, password_hash: passwordHash })
+      .insert({ name, email, phone, role, password_hash: passwordHash })
       .select(PUBLIC_COLUMNS)
       .single();
 

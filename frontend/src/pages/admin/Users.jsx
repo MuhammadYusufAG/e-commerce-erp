@@ -1,30 +1,100 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../auth/auth-context.js';
+import RequiredMark from '../../components/RequiredMark.jsx';
 
 // Nama peran mengikuti database; label dan penjelasan untuk admin
 const ROLES = [
-  ['pelanggan', 'Pelanggan', 'Hanya belanja'],
   ['super_admin', 'Super admin', 'Semua menu admin'],
   ['admin_gudang', 'Admin gudang', 'Pesanan, stok, produk'],
   ['admin_keuangan', 'Admin keuangan', 'Verifikasi pembayaran'],
-  ['cs', 'Customer service', 'Data pelanggan'],
+  ['cs', 'Customer service', 'Hanya dashboard'],
 ];
 
 const roleLabel = (role) => ROLES.find(([key]) => key === role)?.[1] ?? role;
 
 const FILTERS = [
-  ['admin', 'Admin'],
-  ['pelanggan', 'Pelanggan'],
-  ['nonaktif', 'Nonaktif'],
   ['semua', 'Semua'],
+  ['aktif', 'Aktif'],
+  ['nonaktif', 'Nonaktif'],
 ];
 
 const matches = (user, filter) => {
-  if (filter === 'admin') return user.role !== 'pelanggan';
-  if (filter === 'pelanggan') return user.role === 'pelanggan';
+  if (filter === 'aktif') return user.is_active;
   if (filter === 'nonaktif') return !user.is_active;
   return true;
 };
+
+const input = 'mt-1 block w-full rounded-xl border border-[#EDEDED] bg-white px-3 py-2 text-sm font-normal';
+const EMPTY_ADMIN = {
+  name: '', email: '', password: '', phone: '', role: 'admin_gudang',
+};
+
+// Form tambah akun admin baru
+function AdminForm({ onSaved, onCancel }) {
+  const { authApi } = useAuth();
+  const [form, setForm] = useState(EMPTY_ADMIN);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const set = (field) => (event) => setForm({ ...form, [field]: event.target.value });
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setError('');
+    setIsSaving(true);
+    try {
+      const { phone, ...rest } = form;
+      const data = await authApi('/admin/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...rest, ...(phone.trim() && { phone: phone.trim() }) }),
+      });
+      onSaved(data.user);
+    } catch (err) {
+      setError(err.message);
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="mt-4 grid gap-3 rounded-3xl bg-white p-5 sm:grid-cols-2">
+      <label className="text-sm font-medium">
+        Nama<RequiredMark />
+        <input required minLength={3} maxLength={50} value={form.name} onChange={set('name')} placeholder="Contoh: Sari Wulandari" className={input} />
+      </label>
+      <label className="text-sm font-medium">
+        Email<RequiredMark />
+        <input type="email" required maxLength={100} autoComplete="off" value={form.email} onChange={set('email')} placeholder="Contoh: sari@toko.com" className={input} />
+      </label>
+      <label className="text-sm font-medium">
+        Password awal<RequiredMark />
+        <input type="password" required minLength={8} maxLength={50} autoComplete="new-password" value={form.password} onChange={set('password')} placeholder="Minimal 8, huruf dan angka" className={input} />
+      </label>
+      <label className="text-sm font-medium">
+        Nomor telepon
+        <input type="tel" value={form.phone} onChange={set('phone')} placeholder="Contoh: 081234567890" className={input} />
+      </label>
+      <label className="text-sm font-medium sm:col-span-2">
+        Peran<RequiredMark />
+        <select value={form.role} onChange={set('role')} className={input}>
+          {ROLES.map(([key, label, note]) => <option key={key} value={key}>{label} ({note})</option>)}
+        </select>
+      </label>
+
+      <p className="text-xs text-[#6B6B6B] sm:col-span-2">
+        Berikan email dan password awal ini kepada orangnya, dan minta ia menjaganya.
+      </p>
+      {error && <p role="alert" className="rounded-2xl bg-red-50 p-3 text-sm text-red-700 sm:col-span-2">{error}</p>}
+
+      <div className="flex gap-2 sm:col-span-2">
+        <button type="submit" disabled={isSaving} className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-white disabled:opacity-50">
+          {isSaving ? 'Menyimpan...' : 'Simpan admin'}
+        </button>
+        <button type="button" onClick={onCancel} className="rounded-full px-4 py-2 text-sm hover:bg-[#F3F3F3]">Batal</button>
+      </div>
+    </form>
+  );
+}
 
 // Satu baris pengguna. Perubahan baru dikirim setelah tombol Simpan dan konfirmasi.
 function UserRow({ account, isSelf, onSave, isBusy }) {
@@ -115,11 +185,12 @@ function UserRow({ account, isSelf, onSave, isBusy }) {
 export default function Users() {
   const { user, authApi } = useAuth();
   const [users, setUsers] = useState(null);
-  const [filter, setFilter] = useState('admin');
+  const [filter, setFilter] = useState('semua');
   const [search, setSearch] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busyId, setBusyId] = useState(null);
+  const [isAdding, setIsAdding] = useState(false);
 
   const load = useCallback(() => authApi('/admin/users')
     .then((data) => setUsers(data.users))
@@ -161,12 +232,28 @@ export default function Users() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="text-2xl font-semibold">Pengguna & hak akses</h1>
-      <p className="text-sm text-[#6B6B6B]">Jadikan akun sebagai admin, atur perannya, atau nonaktifkan akun</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold">Admin & hak akses</h1>
+          <p className="text-sm text-[#6B6B6B]">Tambah akun admin, atur perannya, atau nonaktifkan</p>
+        </div>
+        {!isAdding && (
+          <button type="button" onClick={() => { setIsAdding(true); setNotice(''); }} className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-white">
+            + Tambah admin
+          </button>
+        )}
+      </div>
 
-      <p className="mt-4 rounded-2xl bg-accent-soft p-3 text-sm text-accent">
-        Untuk menambah admin: minta orangnya mendaftar dulu di halaman Daftar, lalu cari akunnya di tab Pelanggan dan ubah perannya.
-      </p>
+      {isAdding && (
+        <AdminForm
+          onCancel={() => setIsAdding(false)}
+          onSaved={(account) => {
+            setIsAdding(false);
+            setNotice(`${account.name} ditambahkan sebagai ${roleLabel(account.role)}.`);
+            load();
+          }}
+        />
+      )}
 
       {users && (
         <div className="mt-5 flex flex-wrap items-center gap-2">

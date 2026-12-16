@@ -14,6 +14,7 @@ class AdminRepository {
   async getUsers() {
     const { data, error } = await supabase
       .from('users').select(COLUMNS)
+      .neq('role', 'pelanggan')
       .order('created_at', { ascending: false });
     checkError(error);
     return data;
@@ -41,6 +42,7 @@ class AdminRepository {
     const { data, error } = await supabase
       .from('users').update({ role, is_active: isActive })
       .eq('id', id)
+      .neq('role', 'pelanggan')
       .select(COLUMNS)
       .maybeSingle();
     checkError(error);
