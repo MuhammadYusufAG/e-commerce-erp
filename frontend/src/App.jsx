@@ -12,6 +12,9 @@ import Register from './pages/store/Register.jsx';
 import Checkout from './pages/store/Checkout.jsx';
 import OrderDetail from './pages/store/OrderDetail.jsx';
 import Orders from './pages/store/Orders.jsx';
+import {
+  About, Faq, Contact, Terms, Privacy,
+} from './pages/store/Info.jsx';
 import AdminOrders from './pages/admin/Orders.jsx';
 import AdminPayments from './pages/admin/Payments.jsx';
 import AdminUsers from './pages/admin/Users.jsx';
@@ -36,6 +39,11 @@ export default function App() {
             <Route path="pesanan/:id" element={<OrderDetail />} />
             <Route path="masuk" element={<Login />} />
             <Route path="daftar" element={<Register />} />
+            <Route path="tentang" element={<About />} />
+            <Route path="faq" element={<Faq />} />
+            <Route path="kontak" element={<Contact />} />
+            <Route path="syarat" element={<Terms />} />
+            <Route path="privasi" element={<Privacy />} />
             <Route path="*" element={<ComingSoon title="Halaman tidak ditemukan" />} />
           </Route>
           <Route path="admin" element={<AdminLayout />}>

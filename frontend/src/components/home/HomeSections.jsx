@@ -1,6 +1,10 @@
 import { Link } from 'react-router';
 import { PIECES } from '../rail/pieces.js';
 import { formatRupiah } from '../../utils/format.js';
+import FaqList from '../FaqList.jsx';
+import {
+  STORE, mapEmbedUrl, mapLinkUrl,
+} from '../../utils/store-info.js';
 
 // Data sementara; nanti diganti data dari database (categories, products, promos, testimonials, faqs)
 const FEATURES = [
@@ -25,24 +29,6 @@ const TESTIMONIALS = [
   { name: 'Dimas', city: 'Jakarta', text: 'Pesan pagi, sore sudah dikemas. Bayar COD jadi tenang.' },
   { name: 'Salsa', city: 'Surabaya', text: 'Warnanya sama seperti di foto. Mau beli warna lain lagi.' },
 ];
-
-const FAQS = [
-  { q: 'Bagaimana cara bayar dengan QRIS?', a: 'Setelah checkout, scan QRIS yang muncul, bayar sesuai nominal, lalu unggah bukti bayar. Admin akan mengonfirmasi pesanan Anda.' },
-  { q: 'Apakah bisa bayar di tempat (COD)?', a: 'Bisa. Pilih COD saat checkout dan bayar ke kurir ketika barang sampai.' },
-  { q: 'Kalau ukurannya tidak pas?', a: 'Ajukan penukaran dari halaman Riwayat Pesanan paling lambat 7 hari setelah barang diterima.' },
-  { q: 'Berapa lama pengiriman?', a: 'Pesanan dikemas di hari yang sama atau besoknya. Lama pengiriman tergantung kota tujuan.' },
-];
-
-// Lokasi toko (contoh); ganti dengan alamat asli. Nanti bisa diambil dari site_settings
-const STORE = {
-  address: 'Jl. Contoh No. 1, Jakarta Pusat, DKI Jakarta 10110',
-  mapQuery: 'Monumen Nasional, Jakarta',
-  hours: 'Senin–Sabtu, 09.00–17.00',
-  phone: '0882-1086-1851',
-};
-
-const mapEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(STORE.mapQuery)}&z=15&output=embed`;
-const mapLinkUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STORE.mapQuery)}`;
 
 const byId = (id) => PIECES.find((piece) => piece.id === id);
 
@@ -199,17 +185,7 @@ export default function HomeSections() {
           <h2 className="mt-1 text-2xl font-semibold sm:text-3xl">Pertanyaan yang sering ditanyakan</h2>
           <p className="mt-2 text-sm text-[#6B6B6B]">Belum terjawab? Hubungi kami lewat halaman Kontak.</p>
         </div>
-        <div className="space-y-2">
-          {FAQS.map((faq) => (
-            <details key={faq.q} className="group rounded-2xl bg-white px-5 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-medium">
-                {faq.q}
-                <span aria-hidden="true" className="text-lg text-[#6B6B6B] transition-transform group-open:rotate-45">+</span>
-              </summary>
-              <p className="mt-2 text-sm text-[#6B6B6B]">{faq.a}</p>
-            </details>
-          ))}
-        </div>
+        <FaqList />
       </section>
 
       {/* Lokasi toko */}
