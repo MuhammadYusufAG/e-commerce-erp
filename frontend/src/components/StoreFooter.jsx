@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 
 const LINKS = [
   { title: 'Belanja', items: [['Katalog', '/katalog'], ['Keranjang', '/keranjang'], ['Masuk', '/masuk']] },
-  { title: 'Bantuan', items: [['FAQ', '/faq'], ['Kontak', '/kontak'], ['Lacak pesanan', '/lacak']] },
+  { title: 'Bantuan', items: [['FAQ', '/faq'], ['Kontak', '/kontak'], ['Lacak pesanan', '/pesanan']] },
   { title: 'Toko', items: [['Tentang kami', '/tentang'], ['Syarat & ketentuan', '/syarat'], ['Kebijakan privasi', '/privasi']] },
 ];
 
