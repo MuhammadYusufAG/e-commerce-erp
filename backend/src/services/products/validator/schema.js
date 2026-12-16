@@ -15,7 +15,9 @@ const product = z.strictObject({
   showOnRail: z.boolean().optional(),
 });
 
-export const createProductSchema = product;
+// isActive boleh dikirim saat membuat: produk baru bisa disimpan tersembunyi dulu
+// sampai warna, ukuran, dan fotonya lengkap
+export const createProductSchema = product.extend({ isActive: z.boolean().optional() });
 
 export const updateProductSchema = product.partial()
   .extend({ isActive: z.boolean().optional() })

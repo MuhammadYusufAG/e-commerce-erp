@@ -45,6 +45,15 @@ class ProductRepository {
     return data;
   }
 
+  // admin melihat semua produk, termasuk yang disembunyikan
+  async getAllProducts() {
+    const { data, error } = await supabase
+      .from('products').select(`${COLUMNS}, created_at`)
+      .order('created_at', { ascending: false });
+    checkError(error);
+    return data;
+  }
+
   async getProductBySlug(slug) {
     const { data, error } = await supabase
       .from('products').select(COLUMNS)
@@ -93,6 +102,60 @@ class ProductRepository {
       checkError(error);
     }
     return data;
+  }
+
+  // Hapus permanen hanya untuk produk yang belum pernah dipesan.
+  // Produk yang sudah ada di pesanan cukup disembunyikan supaya riwayat pesanan tetap utuh.
+  async deleteProduct(id) {
+    const { data: product, error } = await supabase
+      .from('products').select('id, variants:product_variants(id), images:product_images(url)')
+      .eq('id', id).maybeSingle();
+    checkError(error);
+    if (!product) return false;
+
+    const variantIds = product.variants.map((variant) => variant.id);
+    if (variantIds.length > 0) {
+      const ordered = await supabase
+        .from('order_items').select('id', { count: 'exact', head: true })
+        .in('variant_id', variantIds);
+      checkError(ordered.error);
+      if (ordered.count > 0) {
+        throw new InvariantError('Produk ini sudah pernah dipesan, jadi tidak bisa dihapus. Sembunyikan saja dari toko supaya riwayat pesanan tetap utuh.');
+      }
+
+      // riwayat stok manual (misalnya stok awal) ikut dihapus; catatan keuangannya tetap ada
+      const movements = await supabase.from('stock_movements').delete().in('variant_id', variantIds);
+      checkError(movements.error);
+    }
+
+    // varian, foto, dan isi keranjang ikut terhapus (on delete cascade)
+    const removed = await supabase.from('products').delete().eq('id', id);
+    checkError(removed.error);
+
+    const paths = product.images.map((image) => this.storagePath(image.url)).filter(Boolean);
+    if (paths.length > 0) await supabase.storage.from('products').remove(paths);
+    return true;
+  }
+
+  // lokasi file di bucket products; foto contoh (/rail/...) bukan dari storage
+  storagePath(url) {
+    const marker = '/storage/v1/object/public/products/';
+    const index = url.indexOf(marker);
+    return index === -1 ? null : url.slice(index + marker.length);
+  }
+
+  async deleteImage(productId, imageId) {
+    const { data, error } = await supabase
+      .from('product_images').delete()
+      .eq('id', imageId).eq('product_id', productId)
+      .select('url')
+      .maybeSingle();
+    checkError(error);
+    if (!data) return false;
+
+    const path = this.storagePath(data.url);
+    if (path) await supabase.storage.from('products').remove([path]);
+    return true;
   }
 }
 
