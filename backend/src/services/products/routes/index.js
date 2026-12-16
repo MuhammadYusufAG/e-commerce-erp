@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   getProducts, getProduct, createProduct, updateProduct, createVariant, createImage,
+  getAllProducts, deleteImage, deleteProduct,
 } from '../controllers/product-controller.js';
 import {
   createProductSchema, updateProductSchema, createVariantSchema, createImageSchema,
@@ -19,5 +20,8 @@ router.post('/products', adminOnly, validate(createProductSchema), createProduct
 router.patch('/products/:id', adminOnly, validate(updateProductSchema), updateProduct);
 router.post('/products/:id/variants', adminOnly, validate(createVariantSchema), createVariant);
 router.post('/products/:id/images', adminOnly, uploadImage, validate(createImageSchema), createImage);
+router.delete('/products/:id', adminOnly, deleteProduct);
+router.delete('/products/:id/images/:imageId', adminOnly, deleteImage);
+router.get('/admin/products', adminOnly, getAllProducts);
 
 export default router;

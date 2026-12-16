@@ -30,7 +30,8 @@ export default function AdminLayout() {
         <p className="text-lg font-bold text-accent">Admin Toko</p>
         <nav className="mt-4 flex flex-wrap gap-1 md:flex-col">
           {LINKS.filter((link) => !link.roles || link.roles.includes(user.role)).map((link) => (
-            <NavLink key={link.to} to={link.to} end className={linkClass}>{link.label}</NavLink>
+            // Dashboard hanya aktif di /admin persis; menu lain tetap aktif di halaman turunannya (contoh /admin/produk/baru)
+            <NavLink key={link.to} to={link.to} end={link.to === '/admin'} className={linkClass}>{link.label}</NavLink>
           ))}
         </nav>
         <p className="mt-6 text-xs text-neutral-500">{user.name} · {user.role.replace('_', ' ')}</p>

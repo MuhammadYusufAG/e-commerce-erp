@@ -11,6 +11,30 @@ export const getProducts = async (req, res) => {
   return response(res, 200, 'Daftar produk', { products });
 };
 
+export const getAllProducts = async (req, res) => {
+  const products = await productRepository.getAllProducts();
+
+  return response(res, 200, 'Semua produk', { products });
+};
+
+export const deleteProduct = async (req, res) => {
+  const deleted = await productRepository.deleteProduct(req.params.id);
+  if (!deleted) {
+    throw new NotFoundError('Produk tidak ditemukan');
+  }
+
+  return response(res, 200, 'Produk berhasil dihapus', null);
+};
+
+export const deleteImage = async (req, res) => {
+  const deleted = await productRepository.deleteImage(req.params.id, req.params.imageId);
+  if (!deleted) {
+    throw new NotFoundError('Foto tidak ditemukan');
+  }
+
+  return response(res, 200, 'Foto berhasil dihapus', null);
+};
+
 export const getProduct = async (req, res) => {
   const product = await productRepository.getProductBySlug(req.params.slug);
   if (!product) {

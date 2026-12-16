@@ -17,6 +17,8 @@ import AdminPayments from './pages/admin/Payments.jsx';
 import AdminUsers from './pages/admin/Users.jsx';
 import AdminStock from './pages/admin/Stock.jsx';
 import AdminDashboard from './pages/admin/Dashboard.jsx';
+import AdminProducts from './pages/admin/Products.jsx';
+import AdminProductEditor from './pages/admin/ProductEditor.jsx';
 
 export default function App() {
   return (
@@ -38,7 +40,8 @@ export default function App() {
           <Route path="admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
             <Route path="stok" element={<AdminStock />} />
-            <Route path="produk" element={<ComingSoon title="Produk" />} />
+            <Route path="produk" element={<AdminProducts />} />
+            <Route path="produk/:id" element={<AdminProductEditor />} />
             <Route path="pesanan" element={<AdminOrders />} />
             <Route path="pembayaran" element={<AdminPayments />} />
             <Route path="pengguna" element={<AdminUsers />} />
