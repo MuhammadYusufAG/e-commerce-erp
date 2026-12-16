@@ -7,7 +7,7 @@ import authorize from '../../../middlewares/authorize.js';
 import uploadImage from '../../../middlewares/upload.js';
 
 const router = Router();
-const adminOnly = [authenticateToken, authorize('super_admin', 'admin_keuangan')];
+const adminOnly = [authenticateToken, authorize('admin_keuangan')];
 
 router.post('/orders/:id/payment-proof', authenticateToken, uploadImage, uploadProof);
 router.get('/payments', adminOnly, getPendingPayments);

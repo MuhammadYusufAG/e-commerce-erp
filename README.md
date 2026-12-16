@@ -119,7 +119,7 @@ Bagian ini adalah kontrak API yang berlaku. Di frontend saat pengembangan, semua
 
 ### Kategori dan produk
 
-"Admin" berarti token milik `super_admin` atau `admin_gudang`.
+"Admin" berarti token milik `admin_gudang`.
 
 | Method | Alamat | Fungsi | Body | Token |
 |---|---|---|---|---|
@@ -133,7 +133,7 @@ Bagian ini adalah kontrak API yang berlaku. Di frontend saat pengembangan, semua
 | POST | `/products/:id/variants` | tambah varian | `sku`, `size`, `color`, `stock`, `minStock` (opsional) | admin |
 | POST | `/products/:id/images` | unggah foto | form-data: `image`, `color`, `view` | admin |
 | DELETE | `/products/:id/images/:imageId` | hapus foto | – | admin |
-| DELETE | `/products/:id` | hapus produk yang belum pernah dipesan | – | super admin |
+| DELETE | `/products/:id` | hapus produk yang belum pernah dipesan | – | admin |
 | GET | `/admin/products` | semua produk, termasuk yang disembunyikan | – | admin |
 
 `gender`: `pria`, `wanita`, `unisex`. `view`: `depan`, `serong`, `belakang`. Foto PNG, JPG, atau WebP, maksimal 2 MB.
@@ -159,7 +159,7 @@ Harga, ongkir, total, dan stok dihitung di server.
 
 ### Pembayaran QRIS
 
-"Admin keuangan" berarti token milik `super_admin` atau `admin_keuangan`.
+"Admin keuangan" berarti token milik `admin_keuangan`.
 
 | Method | Alamat | Fungsi | Body | Token |
 |---|---|---|---|---|
@@ -181,7 +181,7 @@ Urutan status: `diproses` → `dikirim` → `selesai`. Pesanan `menunggu_pembaya
 
 ### Stok (admin gudang)
 
-"Admin gudang" berarti token milik `super_admin` atau `admin_gudang`.
+"Admin gudang" berarti token milik `admin_gudang`.
 
 | Method | Alamat | Fungsi | Body | Token |
 |---|---|---|---|---|
@@ -220,7 +220,7 @@ Urutan status: `diproses` → `dikirim` → `selesai`. Pesanan `menunggu_pembaya
 | GET | `/admin/shipping-methods` | semua tarif, termasuk yang nonaktif | – | admin gudang |
 | POST | `/admin/shipping-methods` | tambah tarif | `name`, `area`, `cost` | admin gudang |
 | PATCH | `/admin/shipping-methods/:id` | ubah atau nonaktifkan | `name`, `area`, `cost`, `isActive` | admin gudang |
-| DELETE | `/admin/shipping-methods/:id` | hapus tarif yang belum dipakai pesanan | – | super admin |
+| DELETE | `/admin/shipping-methods/:id` | hapus tarif yang belum dipakai pesanan | – | admin gudang |
 
 ### Retur dan penukaran
 
@@ -228,7 +228,7 @@ Urutan status: `diproses` → `dikirim` → `selesai`. Pesanan `menunggu_pembaya
 |---|---|---|---|---|
 | GET | `/orders/:id/returns` | batas waktu, barang yang bisa diajukan, dan riwayat pengajuan | – | ya |
 | POST | `/orders/:id/returns` | ajukan retur atau tukar | form-data: `orderItemId`, `type` (`retur` atau `tukar`), `exchangeVariantId` (untuk tukar), `qty`, `reason`, `image` (opsional) | ya |
-| GET | `/admin/returns` | semua pengajuan | – | semua peran admin |
+| GET | `/admin/returns` | semua pengajuan | – | gudang, keuangan, cs |
 | PATCH | `/admin/returns/:id` | putuskan pengajuan | `status` (`disetujui`, `ditolak`, `selesai`), `restock`, `note` (wajib saat ditolak) | admin gudang; refund selesai oleh admin keuangan |
 
 Pengajuan dibuka 7 hari sejak pesanan `selesai`. Urutan status: `diajukan` → `disetujui` → `selesai`, dan bisa `ditolak` sebelum selesai. Stok dan keuangan baru berubah saat `selesai`: retur tercatat sebagai pengeluaran `refund` (harga barang, tanpa ongkir), tukar mengurangi stok pengganti. Transfer dana dilakukan admin di luar aplikasi.
@@ -282,30 +282,30 @@ Buka `http://localhost:5173`. Saat pengembangan, permintaan ke `/api/...` diteru
 
 ### Hak akses
 
-Setiap admin hanya bisa mengerjakan bagiannya. Semua aturan diperiksa di server, tombol di halaman hanya mengikuti. Super admin bisa semuanya.
+Super admin hanya mengurus akun dan data toko. Pekerjaan harian dipegang admin lain. Semua aturan diperiksa di server, tombol di halaman hanya mengikuti.
 
-| Tindakan | Gudang | Keuangan | CS |
-|---|---|---|---|
-| Ubah status pesanan, kelola stok, produk, tarif ongkir | ya | – | – |
-| Setujui atau tolak retur, selesaikan penukaran | ya | – | – |
-| Selesaikan pengembalian dana | – | ya | – |
-| Verifikasi pembayaran, catatan keuangan | – | ya | – |
-| Lihat angka pendapatan di dashboard | – | ya | – |
-| Lihat pesanan dan retur | ya | retur saja | ya |
-| Hapus permanen produk dan tarif, kelola admin, pengaturan toko | – | – | – |
+| Tindakan | Super admin | Gudang | Keuangan | CS |
+|---|---|---|---|---|
+| Kelola akun admin dan pengaturan toko | ya | – | – | – |
+| Ubah pesanan, stok, produk, tarif ongkir (termasuk hapus) | – | ya | – | – |
+| Setujui atau tolak retur, selesaikan penukaran | – | ya | – | – |
+| Selesaikan pengembalian dana | – | – | ya | – |
+| Verifikasi pembayaran, catatan keuangan | – | – | ya | – |
+| Lihat angka pendapatan di dashboard | ya | – | ya | – |
+| Lihat pesanan dan retur | – | ya | retur saja | ya |
 
 ### Panel admin
 
 | Alamat | Halaman | Peran |
 |---|---|---|
 | `/admin` | dashboard | semua peran admin |
-| `/admin/pesanan` | pesanan | super admin, admin gudang; cs hanya melihat |
-| `/admin/retur` | retur dan tukar | semua peran admin; cs hanya melihat |
-| `/admin/pembayaran` | verifikasi pembayaran | super admin, admin keuangan |
-| `/admin/keuangan` | laporan keuangan | super admin, admin keuangan |
-| `/admin/pengiriman` | tarif pengiriman | super admin, admin gudang |
-| `/admin/stok` | stok | super admin, admin gudang |
-| `/admin/produk` | tambah, ubah, dan hapus produk | super admin, admin gudang |
+| `/admin/pesanan` | pesanan | admin gudang; cs hanya melihat |
+| `/admin/retur` | retur dan tukar | gudang, keuangan; cs hanya melihat |
+| `/admin/pembayaran` | verifikasi pembayaran | admin keuangan |
+| `/admin/keuangan` | laporan keuangan | admin keuangan |
+| `/admin/pengiriman` | tarif pengiriman | admin gudang |
+| `/admin/stok` | stok | admin gudang |
+| `/admin/produk` | tambah, ubah, dan hapus produk | admin gudang |
 | `/admin/pengguna` | akun admin | super admin |
 | `/admin/pengaturan` | alamat, peta, jam buka, WhatsApp | super admin |
 

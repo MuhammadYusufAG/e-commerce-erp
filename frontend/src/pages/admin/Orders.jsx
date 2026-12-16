@@ -130,7 +130,7 @@ function OrderRow({ order, onChange, isBusy, canEdit }) {
 
 export default function AdminOrders() {
   const { user, authApi } = useAuth();
-  const canEdit = ['super_admin', 'admin_gudang'].includes(user.role);
+  const canEdit = user.role === 'admin_gudang';
   const [orders, setOrders] = useState(null);
   const [filter, setFilter] = useState('diproses');
   const [error, setError] = useState('');

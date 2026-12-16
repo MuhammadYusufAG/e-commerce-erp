@@ -7,9 +7,9 @@ import authorize from '../../../middlewares/authorize.js';
 import uploadImage from '../../../middlewares/upload.js';
 
 const router = Router();
-// semua admin boleh melihat; yang boleh memutuskan diperiksa lagi di controller
-const canView = [authenticateToken, authorize('super_admin', 'admin_gudang', 'admin_keuangan', 'cs')];
-const canDecide = [authenticateToken, authorize('super_admin', 'admin_gudang', 'admin_keuangan')];
+// super admin tidak ikut operasional; yang lain boleh melihat; yang boleh memutuskan diperiksa lagi di controller
+const canView = [authenticateToken, authorize('admin_gudang', 'admin_keuangan', 'cs')];
+const canDecide = [authenticateToken, authorize('admin_gudang', 'admin_keuangan')];
 
 router.get('/orders/:id/returns', authenticateToken, getOrderReturns);
 // uploadImage harus sebelum validate, karena dialah yang membaca isi FormData

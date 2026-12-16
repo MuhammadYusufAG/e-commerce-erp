@@ -13,10 +13,10 @@ router.get('/orders', authenticateToken, getOrders);
 router.get('/orders/:id', authenticateToken, getOrder);
 router.get('/orders/:id/qris', authenticateToken, getOrderQris);
 
-const adminOnly = [authenticateToken, authorize('super_admin', 'admin_gudang')];
+const adminOnly = [authenticateToken, authorize('admin_gudang')];
 
 // cs hanya boleh melihat, untuk membantu pelanggan
-router.get('/admin/orders', authenticateToken, authorize('super_admin', 'admin_gudang', 'cs'), getAllOrders);
+router.get('/admin/orders', authenticateToken, authorize('admin_gudang', 'cs'), getAllOrders);
 router.patch('/admin/orders/:id/status', adminOnly, validate(updateOrderStatusSchema), updateOrderStatus);
 
 export default router;

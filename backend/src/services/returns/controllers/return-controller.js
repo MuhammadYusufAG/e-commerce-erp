@@ -42,8 +42,7 @@ export const updateReturnStatus = async (req, res) => {
 
   // pemisahan tugas: barang diurus gudang, uang keluar diurus keuangan
   const isRefund = req.validated.status === 'selesai' && type === 'retur';
-  const allowed = ['super_admin', isRefund ? 'admin_keuangan' : 'admin_gudang'];
-  if (!allowed.includes(req.user.role)) {
+  if (req.user.role !== (isRefund ? 'admin_keuangan' : 'admin_gudang')) {
     throw new AuthorizationError(isRefund
       ? 'Pengembalian dana diselesaikan oleh admin keuangan'
       : 'Keputusan ini diambil oleh admin gudang');

@@ -6,7 +6,7 @@ import authenticateToken from '../../../middlewares/auth.js';
 import authorize from '../../../middlewares/authorize.js';
 
 const router = Router();
-const adminOnly = [authenticateToken, authorize('super_admin', 'admin_gudang')];
+const adminOnly = [authenticateToken, authorize('admin_gudang')];
 
 router.get('/admin/stock', adminOnly, getStock);
 router.get('/admin/stock/low', adminOnly, getLowStock);

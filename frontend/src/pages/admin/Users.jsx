@@ -4,7 +4,7 @@ import RequiredMark from '../../components/RequiredMark.jsx';
 
 // Nama peran mengikuti database; label dan penjelasan untuk admin
 const ROLES = [
-  ['super_admin', 'Super admin', 'Semua menu, termasuk hapus permanen'],
+  ['super_admin', 'Super admin', 'Akun admin dan pengaturan toko'],
   ['admin_gudang', 'Admin gudang', 'Pesanan, retur, pengiriman, stok, produk'],
   ['admin_keuangan', 'Admin keuangan', 'Pembayaran, keuangan, pengembalian dana'],
   ['cs', 'Customer service', 'Melihat pesanan dan retur'],
