@@ -13,6 +13,7 @@ import admin from '../services/admin/routes/index.js';
 import dashboard from '../services/dashboard/routes/index.js';
 import settings from '../services/settings/routes/index.js';
 import shipping from '../services/shipping/routes/index.js';
+import returns from '../services/returns/routes/index.js';
 
 const router = Router();
 
@@ -30,5 +31,6 @@ router.use('/', admin);
 router.use('/', dashboard);
 router.use('/', settings);
 router.use('/', shipping);
+router.use('/', returns);
 
 export default router;

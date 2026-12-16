@@ -6,6 +6,7 @@ import { AdminSkeleton } from '../components/Skeleton.jsx';
 const LINKS = [
   { to: '/admin', label: 'Dashboard' },
   { to: '/admin/pesanan', label: 'Pesanan', roles: ['super_admin', 'admin_gudang'] },
+  { to: '/admin/retur', label: 'Retur', roles: ['super_admin', 'admin_gudang'] },
   { to: '/admin/pembayaran', label: 'Pembayaran', roles: ['super_admin', 'admin_keuangan'] },
   { to: '/admin/keuangan', label: 'Keuangan', roles: ['super_admin', 'admin_keuangan'] },
   { to: '/admin/pengiriman', label: 'Pengiriman', roles: ['super_admin', 'admin_gudang'] },

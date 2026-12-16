@@ -132,6 +132,7 @@ export function Terms() {
           'Untuk membatalkan pesanan, hubungi kami sebelum barang dikirim.',
           'Penukaran ukuran diajukan paling lambat 7 hari setelah barang diterima, dalam keadaan belum dipakai dan belum dicuci.',
           'Pengembalian dana untuk pesanan yang sudah dibayar diproses oleh admin.',
+          'Ajukan penukaran atau pengembalian dana lewat halaman detail pesanan yang sudah selesai.',
         ]}
         />
       </Block>

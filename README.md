@@ -13,7 +13,8 @@ Proyek Kerja Praktek Sistem Informasi: toko online fashion untuk pria dan wanita
 | Admin: akun admin dan pengaturan toko | selesai, pengaturan butuh `011-site-settings.sql` |
 | Admin: pengiriman dan ongkir | selesai |
 | Admin: kategori (halaman sendiri), pelanggan | belum |
-| Retur dan penukaran, promo, blog, testimoni, CRM, analitik pengunjung | belum |
+| Retur dan penukaran | selesai, butuh `012-returns.sql` |
+| Promo, blog, testimoni, CRM, analitik pengunjung | belum |
 
 Rencana lengkap, ERD, dan daftar fitur ada di [PLAN.md](PLAN.md). Bagian struktur folder dan alamat endpoint di sana masih usulan awal; yang berlaku adalah kode dan README ini.
 
@@ -52,6 +53,7 @@ Jalankan file di [backend/database](backend/database) pada **SQL Editor** Supaba
 | `009-update-order-status.sql` | fungsi `update_order_status` |
 | `010-stock-finance.sql` | catatan keuangan dan penyesuaian stok |
 | `011-site-settings.sql` | pengaturan toko |
+| `012-returns.sql` | retur dan tukar, bucket privat `return-photos` |
 
 Di **Storage**, buat juga dua bucket:
 
@@ -220,6 +222,17 @@ Urutan status: `diproses` → `dikirim` → `selesai`. Pesanan `menunggu_pembaya
 | PATCH | `/admin/shipping-methods/:id` | ubah atau nonaktifkan | `name`, `area`, `cost`, `isActive` | admin gudang |
 | DELETE | `/admin/shipping-methods/:id` | hapus tarif yang belum dipakai pesanan | – | admin gudang |
 
+### Retur dan penukaran
+
+| Method | Alamat | Fungsi | Body | Token |
+|---|---|---|---|---|
+| GET | `/orders/:id/returns` | batas waktu, barang yang bisa diajukan, dan riwayat pengajuan | – | ya |
+| POST | `/orders/:id/returns` | ajukan retur atau tukar | form-data: `orderItemId`, `type` (`retur` atau `tukar`), `exchangeVariantId` (untuk tukar), `qty`, `reason`, `image` (opsional) | ya |
+| GET | `/admin/returns` | semua pengajuan | – | admin gudang |
+| PATCH | `/admin/returns/:id` | putuskan pengajuan | `status` (`disetujui`, `ditolak`, `selesai`), `restock`, `note` (wajib saat ditolak) | admin gudang |
+
+Pengajuan dibuka 7 hari sejak pesanan `selesai`. Urutan status: `diajukan` → `disetujui` → `selesai`, dan bisa `ditolak` sebelum selesai. Stok dan keuangan baru berubah saat `selesai`: retur tercatat sebagai pengeluaran `refund` (harga barang, tanpa ongkir), tukar mengurangi stok pengganti. Transfer dana dilakukan admin di luar aplikasi.
+
 ### Umum
 
 Token dikirim lewat header `Authorization: Bearer <accessToken>`. Access token berlaku 15 menit, refresh token 7 hari.
@@ -273,6 +286,7 @@ Buka `http://localhost:5173`. Saat pengembangan, permintaan ke `/api/...` diteru
 |---|---|---|
 | `/admin` | dashboard | semua peran admin |
 | `/admin/pesanan` | pesanan | super admin, admin gudang |
+| `/admin/retur` | retur dan tukar | super admin, admin gudang |
 | `/admin/pembayaran` | verifikasi pembayaran | super admin, admin keuangan |
 | `/admin/keuangan` | laporan keuangan | super admin, admin keuangan |
 | `/admin/pengiriman` | tarif pengiriman | super admin, admin gudang |
